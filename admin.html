@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Editor do Cardápio | Boteco Taberna Praia</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <script src="js/admin.js" defer></script>
+</head>
+<body>
+    <main class="admin-shell">
+        <header class="admin-header">
+            <div>
+                <p class="admin-eyebrow">Boteco Taberna Praia</p>
+                <h1>Editor do cardápio</h1>
+            </div>
+            <div class="admin-actions">
+                <button type="button" id="reset-data">Restaurar dados oficiais</button>
+                <button type="button" id="save-data">Salvar alterações</button>
+                <button type="button" id="download-data">Baixar JSON</button>
+            </div>
+        </header>
+        <p class="admin-status" id="admin-status" role="status" aria-live="polite"></p>
+        <div id="admin-content"></div>
+    </main>
+</body>
+</html>

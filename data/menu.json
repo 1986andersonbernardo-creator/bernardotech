@@ -1,0 +1,112 @@
+{
+  "restaurant": "Boteco Taberna Praia",
+  "currency": "BRL",
+  "categories": [
+    {
+      "id": "entradas",
+      "name": "Entradas",
+      "ribbon": "ENTRADAS",
+      "items": [
+        {"name":"CASQUINHO DE CARANGUEJO","description":"","price":null,"image":null},
+        {"name":"BOLINHOS RECHEADOS - 6 UNID","description":"(Camarão, Bacalhau, Queijo, Charque)","price":null,"image":null},
+        {"name":"PASTÉIS RECHEADOS - 6 UNID","description":"(Salmão, Camarão, Queijo do Reino, Queijo Coalho e Carne)","price":null,"image":null},
+        {"name":"CALDINHOS","description":"Camarão, Feijão, Peixe, Cabeça de Galo, Caldeirada","price":null,"image":null},
+        {"name":"ESPETINHOS","description":"Carne com Bacon, Frango com Bacon, Frango, Carne, Mistão, Carne c/ Queijo","price":null,"image":null},
+        {"name":"BATATA FRITA SIMPLES","description":"","price":null,"image":null},
+        {"name":"BATATA FRITA COM CHEDDAR","description":"","price":null,"image":null},
+        {"name":"TORRESMO A PURURUCA","description":"","price":null,"image":null},
+        {"name":"PÃO DE ALHO","description":"(Tradicional, Charque, Mussarela, Camarão, Calabresa)","price":null,"image":null},
+        {"name":"ANÉIS DE CEBOLA EMPANADA COM RECHEIO","description":"","price":null,"image":null},
+        {"name":"RUA GOLFINHO","description":"Queijo Coalho assado com mel de engenho e bacalhau","price":null,"image":null},
+        {"name":"PANCETA EM CUBOS COM GOIABADA","description":"","price":null,"image":null},
+        {"name":"LINGUIÇA DE FRANGO/PORCO","description":"Com farofa e vinagrete","price":null,"image":null},
+        {"name":"ABACAXI GRELHADO RECHEADO COM CAMARÕES AO MOLHO DE QUEIJO","description":"cubos de abacaxi grelhado","price":null,"image":null},
+        {"name":"TRIPINHA CROCANTE","description":"","price":null,"image":null}
+      ]
+    },
+    {
+      "id": "petiscos-carne",
+      "name":"PETISCOS DE CARNE",
+      "ribbon":"PETISCOS DE CARNE",
+      "items":[
+        {"name":"CHAPA DA CASA","description":"Cubos de carne de sol, servido com macaxeira frita, cubos de queijo, farofa crocante, vinagrete e molho aioli","price":null,"image":null},
+        {"name":"CHAPA INVO​CADA","description":"Escalope de maminha, porção de batata frita, farofa, vinagrete e molho aioli","price":null,"image":null},
+        {"name":"BIFE DE PICANHA","description":"Bife de picanha, porção de batata frita, farofa, vinagrete e molho aioli","price":null,"image":null},
+        {"name":"PICANHA SUÍNA","description":"Tira de picanha suína, batata rústica, farofa crocante de abacaxi com bacon, vinagrete e molho aioli de limão siciliano","price":null,"image":null},
+        {"name":"FRALDINHA GRATINADA AO QUEIJO","description":"","price":null,"image":null}
+      ]
+    },
+    {
+      "id":"petiscos-aves",
+      "name":"PETISCOS DE AVES",
+      "ribbon":"PETISCOS DE AVES",
+      "items":[
+        {"name":"CODORNA","description":"","price":null,"image":null},
+        {"name":"ASINHA/TULIPA DE FRANGO","description":"servido com molho sweet chili e fritas","price":null,"image":null},
+        {"name":"FRANGO CROCANTE","description":"Empanado com batata frita e molho chilli","price":null,"image":null},
+        {"name":"FRANGO A PASSARINHA","description":"Crocante com batata e molho especial","price":null,"image":null},
+        {"name":"MEDALHÃO DE FRANGO","description":"Com bacon, batata e molho especial","price":null,"image":null},
+        {"name":"CORAÇÃO DE GALINHA FRITA","description":"Com farofa e vinagrete","price":null,"image":null}
+      ]
+    },
+    {
+      "id":"petiscos-mar",
+      "name":"PETISCOS DO MAR",
+      "ribbon":"PETISCOS DO MAR",
+      "items":[
+        {"name":"CAMARÃO SALTEADOS NO ALHO E ÓLEO","description":"","price":null,"image":"assets/menu/mar.jpg"},
+        {"name":"CAMARÃO EMPANADO","description":"","price":null,"image":"assets/menu/mar.jpg"},
+        {"name":"FILÉ DE CAMARÃO ASSADO NO AZEITE","description":"","price":null,"image":"assets/menu/mar.jpg"},
+        {"name":"GURJÃO DE PEIXE","description":"Acompanhado com molho de chef","price":null,"image":"assets/menu/mar.jpg"},
+        {"name":"AGULHA BRANCA FRITA","description":"Acompanhado molho de aioli siciliano","price":null,"image":"assets/menu/mar.jpg"},
+        {"name":"CARANGUEJO ÁGUA E SAL","description":"","price":null,"image":"assets/menu/mar.jpg"},
+        {"name":"CARANGUEJO AO MOLHO DE COCO","description":"","price":null,"image":"assets/menu/mar.jpg"},
+        {"name":"ENSOPADO DE SURURU","description":"Com farofa e limão","price":null,"image":"assets/menu/mar.jpg"},
+        {"name":"ENSOPADO DE MARISCO","description":"Com farofa e limão","price":null,"image":"assets/menu/mar.jpg"},
+        {"name":"BOBÓ DE CAMARÃO","description":"","price":null,"image":"assets/menu/mar.jpg"}
+      ]
+    },
+    {
+      "id":"pratos-refeicao",
+      "name":"PRATOS REFEIÇÃO",
+      "ribbon":"PRATOS COMPLETOS",
+      "items":[
+        {"name":"PEIXE INTEIRO FRITO (CIOBA) AO TEMPERO DO CHEFF","description":"Acompanha arroz, pirão de peixe, batata frita e salada fresca","price":null,"image":null},
+        {"name":"ARRUMADINHO DE CARNE DE SOL","description":"Cubos de carne de sol acebolada, feijão verde, arroz, farofa e vinagrete","price":null,"image":null},
+        {"name":"MOQUECA COM CAMARÃO","description":"Peixe em posta ao coco com camarões. Acompanha arroz, pirão de peixe e farofa","price":null,"image":null},
+        {"name":"PESCADA PERNAMBUCANA","description":"Filé de pescado amarelo ao molho de coco com ovos e legumes cozidos","price":null,"image":null},
+        {"name":"SALMÃO AO MOLHO DE MARACUJÁ","description":"Salmão ao torme, finalizado ao molho de maracujá. Acompanha arroz de brócolis e batata rústica","price":null,"image":null},
+        {"name":"CARNE DE SOL NA CHAPA","description":"Carne de sol na chapa com molho caipira, queijo coalho servido na chapa. Acompanha arroz, feijão tropeiro, farofa, vinagrete e macaxeira frita","price":null,"image":null},
+        {"name":"PICANHA NA CHAPA","description":"Picanha na chapa. Acompanha arroz a grega, feijão Mocasas, salada de maionese, farofa de abacaxi, vinagrete e batata frita","price":null,"image":null},
+        {"name":"FRANGO A PARMEGIANA","description":"Parmegiana de peito de frango gratinado, acompanha lingüiça envolto no molho pomodoro e batata frita","price":null,"image":null},
+        {"name":"FILÉ DE FRANGO NA CHAPA","description":"Filé de frango na chapa. Acompanha arroz, feijão preto, farofa, vinagrete e batata frita","price":null,"image":null},
+        {"name":"RABADA NORDES​TINA","description":"Rabada cozida no molho especial da casa. Acompanha arroz, pirão, farofa, vinagrete e batata frita","price":null,"image":null},
+        {"name":"COSTELA SUINA AO MOLHO BARBECUE","description":"Costela suína ao molho barbecue. Acompanha arroz biro-biro, farofa, vinagrete e batata frita","price":null,"image":null},
+        {"name":"CHURRASCO MISTO NA CHAPA","description":"Picanha, Carne de sol, Maminha, Linguiça, tofa, arroz, feijão, farofa, vinagrete e batata frita","price":null,"image":null}
+      ]
+    },
+    {
+      "id":"pratos-kids",
+      "name":"PRATOS KIDS",
+      "ribbon":"PRATOS KIDS",
+      "items":[
+        {"name":"ISCA DE FRANGO EMPANADA","description":"Acompanha arroz, purê e batata sorria","price":null,"image":"assets/menu/kids.jpg"},
+        {"name":"MAMINHA GRELHADA","description":"Isca de maminha, feijão macassar ou tropeiro, purê de batata e arroz de brócolis","price":null,"image":"assets/menu/kids.jpg"},
+        {"name":"ESFIRAS - 4 UNID","description":"Carne, frango, queijo","price":null,"image":"assets/menu/kids.jpg"},
+        {"name":"BOLINHO DE CUSCUZ - 4 UNID","description":"Recheado com carne e queijo coalho","price":null,"image":"assets/menu/kids.jpg"},
+        {"name":"FILÉ DE FRANGO ASSADO AO MOLHO DO CHEFF","description":"Acompanha de arroz caldinho, purê e feijão macassar","price":null,"image":"assets/menu/kids.jpg"},
+        {"name":"SANDUÍCHE DE BATATA","description":"Com queijo mussarela","price":null,"image":"assets/menu/kids.jpg"},
+        {"name":"TRONO DE CARN​E","description":"Pão recheado com patinho, queijo, verdura picada e abacaxi","price":null,"image":"assets/menu/kids.jpg"}
+      ]
+    },
+    {
+      "id":"saladas",
+      "name":"SALADAS",
+      "ribbon":"SALADAS",
+      "items":[
+        {"name":"SALADA CAESAR DE FRANGO OU CARNE","description":"Mix de folhas, tiras de frango ou carne formada, tomate cereja, cenoura ralada, croutons e cubos de abacaxi. Finalizada com molho caesar","price":null,"image":"assets/menu/salads.jpg"},
+        {"name":"SALADA CAESAR DE FRANGO OU CARNE","description":"Mix de folhas, tiras de frango ou carne formada, tomate cereja, cenoura ralada, croutons e cubos de abacaxi. Finalizada com molho caesar","price":null,"image":"assets/menu/salads.jpg"}
+      ]
+    }
+  ]
+}

@@ -1,103 +1,102 @@
 'use strict';
 
-document.documentElement.classList.add('js-enabled');
+const leftMenu = document.getElementById('left-menu');
+const rightMenu = document.getElementById('right-menu');
+const dialog = document.getElementById('item-dialog');
+const dialogContent = document.getElementById('dialog-content');
 
-const WHATSAPP_NUMBER = '5581985008954';
+const formatPrice = (price) => {
+    if (price === null || price === undefined || price === '') return '';
+    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(price);
+};
 
-document.querySelectorAll('[data-whatsapp]').forEach((link) => {
-    const kind = link.dataset.whatsapp;
-    let message = 'Olá, MONITORE+! Gostaria de solicitar um orçamento.';
+const openItem = (category, item) => {
+    dialogContent.innerHTML = `
+        <p class="dialog-category">${category.name}</p>
+        <h2 class="dialog-name">${item.name}</h2>
+        ${item.description ? `<p class="dialog-description">${item.description}</p>` : ''}
+        ${item.price !== null && item.price !== '' ? `<p class="item-price">${formatPrice(item.price)}</p>` : ''}
+    `;
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+};
 
-    if (kind === 'service' && link.dataset.service) {
-        message = `Olá, MONITORE+! Gostaria de um orçamento para ${link.dataset.service}.`;
-    } else if (kind === 'product' && link.dataset.product) {
-        message = `Olá, MONITORE+! Tenho interesse no produto ${link.dataset.product}. Pode me informar o valor e a disponibilidade?`;
-    } else if (kind === 'category' && link.dataset.category) {
-        message = `Olá, MONITORE+! Gostaria de informações sobre a categoria ${link.dataset.category}. Pode me informar os modelos e a disponibilidade?`;
+const renderCategory = (category) => {
+    const section = document.createElement('section');
+    section.className = 'category-section';
+    section.id = category.id;
+
+    const ribbon = document.createElement('h2');
+    ribbon.className = 'category-ribbon';
+    ribbon.innerHTML = `<span>${category.ribbon || category.name}</span>`;
+
+    const list = document.createElement('ul');
+    list.className = 'menu-items';
+
+    category.items.forEach((item) => {
+        const li = document.createElement('li');
+        li.className = 'menu-item';
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'item-row';
+
+        const copy = document.createElement('span');
+        copy.className = 'item-copy';
+        copy.innerHTML = `<span class="item-name">${item.name}</span>`;
+        if (item.description) {
+            copy.innerHTML += `<span class="item-description">${item.description}</span>`;
+        }
+
+        const price = document.createElement('span');
+        price.className = `item-price${item.price === null || item.price === '' ? ' is-empty' : ''}`;
+        price.textContent = formatPrice(item.price);
+
+        button.append(copy, price);
+        button.addEventListener('click', () => openItem(category, item));
+        li.append(button);
+        list.append(li);
+    });
+
+    section.append(ribbon, list);
+
+    const featuredItem = category.items.find((item) => item.image);
+    if (featuredItem?.image) {
+        const image = document.createElement('img');
+        image.className = `featured-image ${category.id === 'pratos-kids' ? 'kids' : ''} ${category.id === 'saladas' ? 'salads' : ''}`;
+        image.src = featuredItem.image;
+        image.alt = '';
+        image.loading = 'lazy';
+        section.append(image);
     }
 
-    link.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
+    return section;
+};
+
+document.querySelector('.dialog-close')?.addEventListener('click', () => dialog.close());
+dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+});
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && dialog?.open) dialog.close();
 });
 
-const menuButton = document.querySelector('.menu-toggle');
-const navigation = document.querySelector('.site-nav');
-const mobileNavigation = window.matchMedia('(max-width: 700px)');
+fetch('data/menu.json')
+    .then((response) => {
+        if (!response.ok) throw new Error(`Falha ao carregar o cardápio: ${response.status}`);
+        return response.json();
+    })
+    .then((data) => {
+        const saved = localStorage.getItem('taberna-praia-menu');
+        const menu = saved ? JSON.parse(saved) : data;
+        const leftIds = new Set(['entradas', 'petiscos-carne', 'petiscos-aves', 'petiscos-mar']);
 
-if (menuButton && navigation) {
-    const setMenuOpen = (open) => {
-        navigation.classList.toggle('is-open', open);
-        menuButton.setAttribute('aria-expanded', String(open));
-        menuButton.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
-    };
-
-    menuButton.addEventListener('click', () => {
-        setMenuOpen(menuButton.getAttribute('aria-expanded') !== 'true');
-    });
-
-    navigation.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => setMenuOpen(false));
-    });
-
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') setMenuOpen(false);
-    });
-
-    mobileNavigation.addEventListener('change', () => setMenuOpen(false));
-}
-
-const floatingLink = document.querySelector('.whatsapp-float');
-if (floatingLink) {
-    let frame = 0;
-    const occupiedElements = document.querySelectorAll('main h1, main h2, main h3, main p, main img, main a, main button, main summary, footer p, footer a');
-
-    const updateFloatingLink = () => {
-        frame = 0;
-        const floatingRect = floatingLink.getBoundingClientRect();
-        const menuIsOpen = navigation?.classList.contains('is-open');
-        const overlapsContent = Array.from(occupiedElements).some((element) => {
-            const rect = element.getBoundingClientRect();
-            return rect.width > 0 && rect.height > 0 &&
-                rect.right > floatingRect.left && rect.left < floatingRect.right &&
-                rect.bottom > floatingRect.top && rect.top < floatingRect.bottom;
+        menu.categories.forEach((category) => {
+            const section = renderCategory(category);
+            if (leftIds.has(category.id)) leftMenu.append(section);
+            else rightMenu.append(section);
         });
-
-        floatingLink.hidden = Boolean(menuIsOpen || overlapsContent);
-    };
-
-    const scheduleFloatingLinkUpdate = () => {
-        if (!frame) frame = window.requestAnimationFrame(updateFloatingLink);
-    };
-
-    window.addEventListener('scroll', scheduleFloatingLinkUpdate, { passive: true });
-    window.addEventListener('resize', scheduleFloatingLinkUpdate, { passive: true });
-    menuButton?.addEventListener('click', scheduleFloatingLinkUpdate);
-    window.addEventListener('load', scheduleFloatingLinkUpdate, { once: true });
-    scheduleFloatingLinkUpdate();
-}
-
-const year = document.getElementById('current-year');
-if (year) year.textContent = String(new Date().getFullYear());
-
-const revealElements = document.querySelectorAll(
-    '.section-heading, .service-card, .category-card, .visual-card, .process-grid li, .difference-list article, .faq-list details'
-);
-
-if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-    revealElements.forEach((element) => element.classList.add('is-visible'));
-} else {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-        });
-    }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
-
-    revealElements.forEach((element, index) => {
-        element.classList.add('reveal-on-scroll');
-        element.style.setProperty('--reveal-delay', `${(index % 4) * 70}ms`);
-        revealObserver.observe(element);
+    })
+    .catch((error) => {
+        console.error(error);
+        leftMenu.innerHTML = '<p>Não foi possível carregar o cardápio oficial.</p>';
     });
-}
