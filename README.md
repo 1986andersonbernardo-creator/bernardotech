@@ -1,16 +1,15 @@
-# MONITORE+
+# Cardápio digital — Boteco Taberna Praia
 
-Site institucional estático para a MONITORE+, empresa de instalação de câmeras de segurança e venda de equipamentos CFTV.
+Visualizador estático do cardápio oficial. A página apresenta apenas a imagem vetorial, centralizada e proporcional, sem reconstruir pratos ou textos em HTML.
 
-## Estrutura
+## Atualizar o cardápio
 
-- `index.html`, `css/style.css`, `js/main.js` e `img/`: arquivos estáticos servidos pelo Vercel a partir da raiz.
-- `public/`: cópia sincronizada da página e dos recursos publicados.
-- `img/hero-security.jpg`: imagem otimizada usada no destaque.
-- `img/gallery-*-preview.jpg`: imagens otimizadas usadas na galeria de referências visuais.
+Substitua `assets/cardapio.svg` pela nova arte, mantendo o mesmo nome e caminho. O arquivo atual é vetorial, mede 1600 × 2400 e mantém a proporção 2:3.
 
-Não há cadastro de produtos, estoque, autenticação ou banco de dados neste projeto. O site mostra categorias para consulta pelo WhatsApp e não publica modelos ou especificações sem dados confirmados. A galeria apresenta imagens ilustrativas já existentes em `img/`; elas estão identificadas como referências visuais e não como instalações realizadas pela MONITORE+.
+O cabeçalho de cache do SVG exige revalidação para que a nova versão seja solicitada após a substituição.
 
-## Visualização local
+## Visualizar localmente
 
-Abra `index.html` no navegador. O projeto não requer instalação de dependências nem etapa de compilação.
+Sirva a pasta raiz com um servidor HTTP estático e abra `index.html`. Não há dependências, etapa de compilação ou banco de dados.
+
+O projeto está configurado para publicação estática na Vercel.

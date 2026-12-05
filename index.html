@@ -3,38 +3,22 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Cardápio oficial do Boteco Taberna Praia">
-    <meta name="theme-color" content="#081526">
-    <meta property="og:title" content="Boteco Taberna Praia | Cardápio">
-    <meta property="og:description" content="Entradas, petiscos, pratos de refeição, pratos kids e saladas">
-    <meta property="og:locale" content="pt_BR">
-    <meta property="og:image" content="assets/menu/mar.jpg">
-    <title>Boteco Taberna Praia | Cardápio</title>
+    <meta name="description" content="Cardápio do Boteco Taberna Praia.">
+    <meta name="theme-color" content="#111">
+    <title>Cardápio | Boteco Taberna Praia</title>
+    <link rel="preload" href="/assets/cardapio.svg" as="image" type="image/svg+xml">
     <link rel="stylesheet" href="css/style.css">
-    <script src="js/main.js" defer></script>
 </head>
 <body>
-    <main>
-        <article class="menu-sheet" aria-label="Cardápio do Boteco Taberna Praia">
-            <section class="menu-page menu-page-left" aria-label="Primeira página do cardápio">
-                <header class="menu-header">
-                    <img src="assets/menu/logo-left.jpg" alt="Boteco Taberna Praia" width="384" height="130">
-                </header>
-                <div class="menu-list" id="left-menu"></div>
-            </section>
-
-            <section class="menu-page menu-page-right" aria-label="Segunda página do cardápio">
-                <header class="menu-header">
-                    <img src="assets/menu/logo-right.jpg" alt="Boteco Taberna Praia" width="384" height="130">
-                </header>
-                <div class="menu-list" id="right-menu"></div>
-            </section>
-        </article>
+    <main class="menu-viewer">
+        <img
+            class="menu-image"
+            src="/assets/cardapio.svg"
+            alt="Cardápio completo do Boteco Taberna Praia"
+            width="1600"
+            height="2400"
+            fetchpriority="high"
+            decoding="async">
     </main>
-
-    <dialog class="item-dialog" id="item-dialog">
-        <button class="dialog-close" type="button" aria-label="Fechar detalhes">×</button>
-        <div id="dialog-content"></div>
-    </dialog>
 </body>
 </html>
