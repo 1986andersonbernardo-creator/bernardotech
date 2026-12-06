@@ -266,6 +266,7 @@ function loadRestaurantData() {
         var alt = item.name || "";
         if (photos.length > 1) alt += " — foto " + (index + 1) + " de " + photos.length;
         html += '<img src="' + esc(photo) + '" alt="' + esc(alt) +
+          '" role="button" tabindex="0" aria-label="Ampliar foto de ' + esc(item.name || "") +
           '" loading="lazy" decoding="async" width="800" height="600" />';
       });
       html += (has(item.badge) ? '<span class="card-badge">' + esc(item.badge) + "</span>" : "") + "</div>";
@@ -436,6 +437,113 @@ function loadRestaurantData() {
     });
   }
 
+  function setupPhotoViewer() {
+    var grid = $("menuGrid");
+    var viewer = $("photoViewer");
+    var viewerImage = $("photoViewerImage");
+    var caption = $("photoViewerCaption");
+    var status = $("photoViewerStatus");
+    var closeButton = $("photoViewerClose");
+    var previousButton = $("photoViewerPrev");
+    var nextButton = $("photoViewerNext");
+    if (!grid || !viewer || !viewerImage) return;
+
+    var photos = [];
+    var currentIndex = 0;
+    var productName = "";
+    var returnFocus = null;
+    var previousOverflow = "";
+    var touchStartX = null;
+
+    function renderPhoto() {
+      var photo = photos[currentIndex];
+      if (!photo) return;
+      viewerImage.src = photo.src;
+      viewerImage.alt = productName || photo.alt;
+      caption.textContent = productName + (photos.length > 1 ? " | Foto " + (currentIndex + 1) + " de " + photos.length : "");
+      status.textContent = caption.textContent;
+      previousButton.hidden = photos.length < 2;
+      nextButton.hidden = photos.length < 2;
+    }
+
+    function openViewer(image) {
+      var media = image.closest(".card-media");
+      var card = image.closest(".card");
+      if (!media || !card) return;
+      var imageElements = media.querySelectorAll("img");
+      photos = Array.prototype.map.call(imageElements, function (photo) {
+        return { src: photo.currentSrc || photo.src, alt: photo.alt || "" };
+      });
+      currentIndex = Math.max(0, Array.prototype.indexOf.call(imageElements, image));
+      productName = (card.querySelector(".card-name") || {}).textContent || image.alt || "";
+      returnFocus = image;
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      viewer.hidden = false;
+      renderPhoto();
+      closeButton.focus();
+    }
+
+    function closeViewer() {
+      if (viewer.hidden) return;
+      viewer.hidden = true;
+      viewerImage.removeAttribute("src");
+      document.body.style.overflow = previousOverflow;
+      if (returnFocus && document.contains(returnFocus)) returnFocus.focus();
+      returnFocus = null;
+    }
+
+    function movePhoto(direction) {
+      if (photos.length < 2) return;
+      currentIndex = (currentIndex + direction + photos.length) % photos.length;
+      renderPhoto();
+    }
+
+    grid.addEventListener("click", function (event) {
+      var image = event.target.closest && event.target.closest(".card-media img");
+      if (image) openViewer(image);
+    });
+    grid.addEventListener("keydown", function (event) {
+      var image = event.target.closest && event.target.closest(".card-media img");
+      if (image && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        openViewer(image);
+      }
+    });
+    closeButton.addEventListener("click", closeViewer);
+    previousButton.addEventListener("click", function () { movePhoto(-1); });
+    nextButton.addEventListener("click", function () { movePhoto(1); });
+    viewer.addEventListener("click", function (event) {
+      if (event.target.hasAttribute("data-photo-close")) closeViewer();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (viewer.hidden) return;
+      if (event.key === "Escape") { event.preventDefault(); closeViewer(); }
+      else if (event.key === "ArrowLeft") { event.preventDefault(); movePhoto(-1); }
+      else if (event.key === "ArrowRight") { event.preventDefault(); movePhoto(1); }
+      else if (event.key === "Tab") {
+        var controls = Array.prototype.filter.call(viewer.querySelectorAll("button"), function (button) {
+          return !button.hidden;
+        });
+        if (controls.length === 1) { event.preventDefault(); controls[0].focus(); }
+        else if (event.shiftKey && document.activeElement === controls[0]) {
+          event.preventDefault(); controls[controls.length - 1].focus();
+        } else if (!event.shiftKey && document.activeElement === controls[controls.length - 1]) {
+          event.preventDefault(); controls[0].focus();
+        }
+      }
+    });
+    viewerImage.addEventListener("touchstart", function (event) {
+      touchStartX = event.touches.length === 1 ? event.touches[0].clientX : null;
+    }, { passive: true });
+    viewerImage.addEventListener("touchend", function (event) {
+      if (touchStartX === null || !event.changedTouches.length) return;
+      var deltaX = event.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(deltaX) > 45) movePhoto(deltaX < 0 ? 1 : -1);
+      touchStartX = null;
+    }, { passive: true });
+  }
+
   /* =========================================================
      10. BOOTSTRAP
      ========================================================= */
@@ -454,6 +562,7 @@ function loadRestaurantData() {
         renderContactInfo(data);
         setupSmoothScrolling();
         setupSearch();
+        setupPhotoViewer();
       })
       .catch(function (err) {
         console.error("Failed to load restaurant data:", err);
