@@ -201,40 +201,6 @@
       "image": ""
     },
     {
-      "id": "espetinhos-da-casa",
-      "sourceNumber": 5,
-      "category": "entradas",
-      "name": "Espetinhos da casa",
-      "description": "Espetinhos preparados na chapa, nas opções carne com bacon, frango com bacon, misto ou carne com queijo. (Acompanhamentos: vinagrete e farofa)",
-      "variations": [
-        {
-          "name": "Carne com bacon",
-          "price": 17
-        },
-        {
-          "name": "Frango com bacon",
-          "price": 16
-        },
-        {
-          "name": "Misto",
-          "price": 17
-        },
-        {
-          "name": "Carne com queijo",
-          "price": 18
-        },
-        {
-          "name": "Frango",
-          "price": 14
-        },
-        {
-          "name": "Carne",
-          "price": 15
-        }
-      ],
-      "image": ""
-    },
-    {
       "id": "batata-frita-porcao",
       "sourceNumber": 6,
       "category": "entradas",
