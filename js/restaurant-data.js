@@ -127,7 +127,7 @@ const LOCAL_RESTAURANT_DATA = {
         },
         {
           "name": "Queijo",
-          "price": 40
+          "price": 25.9
         }
       ],
       "image": "images/cardapio/entradas/bolinhos-artesanais.jpg",
