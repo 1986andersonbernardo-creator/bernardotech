@@ -775,6 +775,67 @@
       "image": ""
     },
     {
+      "id": "cerveja-600ml",
+      "category": "bebidas",
+      "name": "Cerveja 600 ml",
+      "variations": [
+        {
+          "name": "Heineken",
+          "price": 18
+        },
+        {
+          "name": "Brahma",
+          "price": 13
+        },
+        {
+          "name": "Stella",
+          "price": 16
+        },
+        {
+          "name": "Budweiser",
+          "price": 15
+        }
+      ]
+    },
+    {
+      "id": "long-neck-330ml",
+      "category": "bebidas",
+      "name": "Long neck 330 ml",
+      "variations": [
+        {
+          "name": "Heineken",
+          "price": 13
+        },
+        {
+          "name": "Corona",
+          "price": 13
+        },
+        {
+          "name": "Budweiser",
+          "price": 9
+        },
+        {
+          "name": "Stella",
+          "price": 9
+        }
+      ]
+    },
+    {
+      "id": "cachaca-dose",
+      "category": "bebidas",
+      "name": "Cachaça — dose",
+      "variations": [
+        {
+          "name": "Pitú Gold",
+          "price": 15
+        },
+        {
+          "name": "Bananinha",
+          "price": 10
+        }
+      ]
+    },
+    {
       "id": "caipirinha",
       "category": "bebidas",
       "name": "Caipirinha",
@@ -821,6 +882,66 @@
       "description": "Vinho tinto seco, gin, mel silvestre, xarope de frutas vermelhas, sumo de limão e frutas picadas.",
       "price": 26.9,
       "image": "images/cardapio/bebidas/sangue-do-odim.jpg"
+    },
+    {
+      "id": "whisky-old-parr",
+      "category": "bebidas",
+      "name": "Whisky Old Parr",
+      "variations": [
+        {
+          "name": "Dose",
+          "price": 20
+        },
+        {
+          "name": "Garrafa",
+          "price": 240
+        }
+      ]
+    },
+    {
+      "id": "whisky-johnnie-walker-red",
+      "category": "bebidas",
+      "name": "Whisky Johnnie Walker Red",
+      "variations": [
+        {
+          "name": "Dose",
+          "price": 17
+        },
+        {
+          "name": "Garrafa",
+          "price": 170
+        }
+      ]
+    },
+    {
+      "id": "whisky-white-rose",
+      "category": "bebidas",
+      "name": "Whisky White Rose",
+      "variations": [
+        {
+          "name": "Dose",
+          "price": 14
+        },
+        {
+          "name": "Garrafa",
+          "price": 140
+        }
+      ]
+    },
+    {
+      "id": "whisky-johnnie-walker-black",
+      "category": "bebidas",
+      "name": "Whisky Johnnie Walker Black",
+      "variations": [
+        {
+          "name": "Dose",
+          "price": 22
+        },
+        {
+          "name": "Garrafa",
+          "price": 280
+        }
+      ]
     },
     {
       "id": "elmo-dourado",
