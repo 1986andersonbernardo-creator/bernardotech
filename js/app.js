@@ -566,10 +566,12 @@ function loadRestaurantData() {
         setupSmoothScrolling();
         setupSearch();
         setupPhotoViewer();
+        $("preloader").hidden = true;
       })
       .catch(function (err) {
         console.error("Failed to load restaurant data:", err);
         $("fatal-error").hidden = false;
+        $("preloader").hidden = true;
       });
   }
 
