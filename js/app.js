@@ -120,8 +120,11 @@ function loadRestaurantData() {
     if (has(info.logo)) {
       var logo = $("brandLogo");
       logo.src = info.logo; logo.alt = (info.name || "") + " logo"; logo.hidden = false;
+    }
+    var footerLogo = info.footerLogo || info.logo;
+    if (has(footerLogo)) {
       var flogo = $("footerLogo");
-      flogo.src = info.logo; flogo.alt = ""; flogo.hidden = false;
+      flogo.src = footerLogo; flogo.alt = ""; flogo.hidden = false;
     }
 
     // Nav labels

@@ -8,7 +8,7 @@ const LOCAL_RESTAURANT_DATA = {
     "language": "pt-BR",
     "direction": "ltr",
     "logo": "images/estabelecimento/emblema-taberna.png",
-    "favicon": "images/estabelecimento/emblema-taberna.png",
+    "favicon": "images/estabelecimento/logo-taberna-footer-favicon.png",
     "hero": {
       "image": "images/estabelecimento/banner-cerveja-dourada.png",
       "title": "Taberna Praia",
@@ -29,7 +29,8 @@ const LOCAL_RESTAURANT_DATA = {
       "googleMapsUrl": "",
       "googleMapsEmbedUrl": ""
     },
-    "openingHours": []
+    "openingHours": [],
+    "footerLogo": "images/estabelecimento/logo-taberna-footer-favicon.png"
   },
   "theme": {
     "primary": "#10100F",
