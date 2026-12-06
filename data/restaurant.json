@@ -114,15 +114,15 @@
       "variations": [
         {
           "name": "Camarão",
-          "price": 44
+          "price": 27.9
         },
         {
           "name": "Bacalhau",
-          "price": 44
+          "price": 28.9
         },
         {
           "name": "Charque",
-          "price": 44
+          "price": 24.9
         },
         {
           "name": "Queijo",
@@ -149,23 +149,23 @@
       "variations": [
         {
           "name": "Salmão",
-          "price": 42
+          "price": 32.9
         },
         {
           "name": "Camarão",
-          "price": 42
+          "price": 26.9
         },
         {
           "name": "Queijo do reino",
-          "price": 42
+          "price": 25.9
         },
         {
           "name": "Queijo coalho",
-          "price": 34
+          "price": 23.9
         },
         {
           "name": "Carne",
-          "price": 34
+          "price": 24.9
         }
       ],
       "image": "images/cardapio/entradas/pasteis-artesanais.jpg",
@@ -208,27 +208,27 @@
       "variations": [
         {
           "name": "Carne com bacon",
-          "price": 36
+          "price": 17
         },
         {
           "name": "Frango com bacon",
-          "price": 36
+          "price": 16
         },
         {
           "name": "Misto",
-          "price": 36
+          "price": 17
         },
         {
           "name": "Carne com queijo",
-          "price": 36
+          "price": 18
         },
         {
           "name": "Frango",
-          "price": 32
+          "price": 14
         },
         {
           "name": "Carne",
-          "price": 32
+          "price": 15
         }
       ],
       "image": ""
@@ -238,7 +238,7 @@
       "sourceNumber": 6,
       "category": "entradas",
       "name": "Batata Frita porção",
-      "price": 19.99,
+      "price": 18,
       "image": ""
     },
     {
@@ -247,7 +247,7 @@
       "category": "entradas",
       "name": "Batata Frita com Cheddar e Bacon",
       "description": "Batatas fritas crocantes, finalizadas com creme de cheddar e farofinha de bacon.",
-      "price": 24,
+      "price": 23,
       "image": "images/cardapio/entradas/batata-cheddar-bacon.jpg",
       "images": [
         "images/cardapio/entradas/batata-cheddar-bacon.jpg"
@@ -258,7 +258,7 @@
       "sourceNumber": 8,
       "category": "entradas",
       "name": "Torresmo à Pururuca",
-      "price": 36.9,
+      "price": 28.9,
       "image": ""
     },
     {
@@ -288,7 +288,7 @@
       "category": "entradas",
       "name": "Rua Golfinho",
       "description": "Queijo coalho grelhado, servido com mel de engenho e bacon.",
-      "price": 38.9,
+      "price": 29.9,
       "image": ""
     },
     {
@@ -364,7 +364,7 @@
       "category": "petiscos-aves",
       "name": "Asinhas de Frango",
       "description": "Cortes de frango fritos, acompanhados molho sweet chilli.",
-      "price": 54.9,
+      "price": 33.9,
       "image": "images/cardapio/petiscos-aves/asinhas-de-frango.jpg",
       "images": [
         "images/cardapio/petiscos-aves/asinhas-de-frango.jpg",
@@ -379,7 +379,7 @@
       "category": "petiscos-aves",
       "name": "Frango Crocante",
       "description": "Pedaços de frango empanados e fritos, acompanhados de batatas fritas e molho sweet chilli.",
-      "price": 57.9,
+      "price": 42.9,
       "image": "images/cardapio/petiscos-aves/frango-crocante.jpg",
       "images": [
         "images/cardapio/petiscos-aves/frango-crocante.jpg",
@@ -392,7 +392,7 @@
       "category": "petiscos-aves",
       "name": "Coxinha da Asa Crocante",
       "description": "Frango frito em pedaços, acompanhados de batatas e molho da casa.",
-      "price": 56,
+      "price": 37.9,
       "image": ""
     },
     {
@@ -401,7 +401,7 @@
       "category": "petiscos-aves",
       "name": "Coração de Galinha",
       "description": "Coração de galinha marinado acompanhado de farofa e vinagrete.",
-      "price": 55,
+      "price": 41.9,
       "image": ""
     },
     {
@@ -410,7 +410,7 @@
       "category": "petiscos-mar",
       "name": "Camarão ao Alho e Óleo",
       "description": "Camarões salteados no alho e óleo.",
-      "price": 63,
+      "price": 55.9,
       "image": ""
     },
     {
@@ -419,7 +419,7 @@
       "category": "petiscos-mar",
       "name": "Camarão Empanado",
       "description": "Camarões crocantes e fritos acompanhado de aioli de coentro.",
-      "price": 69,
+      "price": 57.9,
       "image": ""
     },
     {
@@ -428,7 +428,7 @@
       "category": "petiscos-mar",
       "name": "Camarão no Azeite",
       "description": "Filés de camarão preparados no azeite e manteiga, alho e tomate cereja, acompanhado de fatias de pão.",
-      "price": 73.5,
+      "price": 58.9,
       "image": ""
     },
     {
@@ -437,7 +437,7 @@
       "category": "petiscos-mar",
       "name": "Gurjão de Peixe",
       "description": "Tiras de peixe empanadas e fritas, acompanhadas de batatas fritas e molho da casa.",
-      "price": 64.5,
+      "price": 38.9,
       "image": ""
     },
     {
@@ -464,7 +464,7 @@
       "category": "petiscos-mar",
       "name": "Ensopado de Sururu",
       "description": "Sururu ao coco, acompanhado de farofa e limão.",
-      "price": 77,
+      "price": 29.9,
       "image": ""
     },
     {
