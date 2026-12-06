@@ -1,1 +1,6 @@
-.vercel
+.vercel/
+.firebase/
+_backup_*/
+node_modules/
+dist/
+*.log

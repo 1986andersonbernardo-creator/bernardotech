@@ -1,15 +1,27 @@
-# Cardápio digital — Boteco Taberna Praia
+# Cardápio Taberna Praia
 
-Visualizador estático do cardápio oficial. A página apresenta apenas a imagem vetorial, centralizada e proporcional, sem reconstruir pratos ou textos em HTML.
+Site estático em HTML, CSS e JavaScript, sem dependências npm, backend ou etapa de build.
 
-## Atualizar o cardápio
+## Dados do cardápio
 
-Substitua `assets/cardapio.svg` pela nova arte, mantendo o mesmo nome e caminho. O arquivo atual é vetorial, mede 1600 × 2400 e mantém a proporção 2:3.
+`data/restaurant.json` é a fonte principal do catálogo. Os itens preservam a ordem da planilha `CARDÁPO ATUAL - TABERNA COM A PRECIFICAÇÃO 5.12.xlsx`; os valores de fórmula foram convertidos em preços finais em reais. Variações com preços diferentes ficam registradas no próprio produto.
 
-O cabeçalho de cache do SVG exige revalidação para que a nova versão seja solicitada após a substituição.
+`js/restaurant-data.js` é uma cópia de contingência para quando o carregamento do JSON falhar. Mantenha esse arquivo sincronizado com o JSON ao atualizar o catálogo.
 
-## Visualizar localmente
+## Imagens
 
-Sirva a pasta raiz com um servidor HTTP estático e abra `index.html`. Não há dependências, etapa de compilação ou banco de dados.
+As fotos confirmadas estão organizadas por categoria em images/cardapio/ e vinculadas aos produtos em data/restaurant.json. Dez itens do cardápio receberam 34 fotos em galerias, convertidas de HEIC para JPEG e redimensionadas para uso web. A imagem de grupo de bebidas permanece no destaque em images/estabelecimento/bebidas-da-taberna.jpeg. Os arquivos originais em img.cardapio.taberna foram preservados; fotos compostas, repetidas ou sem correspondência segura no catálogo não foram associadas a produtos.
 
-O projeto está configurado para publicação estática na Vercel.
+## Visualização local
+
+Sirva a raiz por HTTP, por exemplo:
+
+```sh
+python -m http.server 5174
+```
+
+Abra `http://localhost:5174/`. Abrir `index.html` com `file://` não funciona porque o catálogo é carregado com `fetch()`.
+
+## Publicação
+
+O site não requer instalação nem build. A configuração local da Vercel serve os arquivos estáticos a partir da raiz. A publicação não é executada automaticamente por este projeto.
