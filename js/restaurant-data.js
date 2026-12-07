@@ -35,17 +35,17 @@ const LOCAL_RESTAURANT_DATA = {
   "theme": {
     "primary": "#10100F",
     "secondary": "#FFF8E8",
-    "accent": "#FFC400",
+    "accent": "#FEC604",
     "background": "#E8D8B8",
     "surface": "#F5EBD8",
     "text": "#281A14",
     "mutedText": "#665A48",
     "heroOverlay": "linear-gradient(90deg, rgba(24,16,12,0.86), rgba(24,16,12,0.48) 52%, rgba(24,16,12,0.64)), linear-gradient(0deg, rgba(24,16,12,0.68), transparent 64%)",
-    "headingFont": "\"Cinzel\", \"Cormorant Garamond\", Georgia, serif",
-    "bodyFont": "\"Karla\", system-ui, sans-serif",
+    "headingFont": "\"Poppins\", system-ui, sans-serif",
+    "bodyFont": "\"Poppins\", system-ui, sans-serif",
     "googleFonts": [
       "Cinzel:wght@600;700;800",
-      "Karla:wght@400;500;600;700"
+      "Poppins:wght@300;400;500;600;700;800"
     ],
     "borderRadius": "5px"
   },

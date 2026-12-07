@@ -287,13 +287,13 @@ function loadRestaurantData() {
       priceHtml = '<span class="card-price card-price-options">' +
         variations.map(function (variation) {
           return '<span class="card-price-option">' + esc(variation.name) + ': ' +
-            esc(formatPrice(variation.price, info)) + "</span>";
+            '<span class="price-value">' + esc(formatPrice(variation.price, info)) + "</span></span>";
         }).join("") +
         "</span>";
     } else if (has(item.halfPrice) || has(item.fullPrice)) {
       priceHtml = '<span class="card-price card-price-options">' +
-        (has(item.halfPrice) ? '<span class="card-price-option">' + esc(labels.half || "Half") + " · " + esc(formatPrice(item.halfPrice, info)) + "</span>" : "") +
-        (has(item.fullPrice) ? '<span class="card-price-option">' + esc(labels.full || "Full") + " · " + esc(formatPrice(item.fullPrice, info)) + "</span>" : "") +
+        (has(item.halfPrice) ? '<span class="card-price-option">' + esc(labels.half || "Half") + " · " + '<span class="price-value">' + esc(formatPrice(item.halfPrice, info)) + "</span></span>" : "") +
+        (has(item.fullPrice) ? '<span class="card-price-option">' + esc(labels.full || "Full") + " · " + '<span class="price-value">' + esc(formatPrice(item.fullPrice, info)) + "</span></span>" : "") +
         "</span>";
     } else if (has(item.price)) {
       priceHtml = '<span class="card-price">' + esc(formatPrice(item.price, info)) + "</span>";
