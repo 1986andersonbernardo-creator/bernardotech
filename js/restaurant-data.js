@@ -1,4 +1,4 @@
-const LOCAL_RESTAURANT_DATA = {
+window.LOCAL_RESTAURANT_DATA = {
   "restaurant": {
     "name": "Taberna Praia",
     "shortName": "Taberna Praia",
@@ -7,10 +7,10 @@ const LOCAL_RESTAURANT_DATA = {
     "currencyPosition": "before",
     "language": "pt-BR",
     "direction": "ltr",
-    "logo": "images/estabelecimento/emblema-taberna.png",
-    "favicon": "images/estabelecimento/logo-taberna-footer-favicon.png",
+    "logo": "images/estabelecimento/logo-taberna-oficial.svg",
+    "favicon": "images/estabelecimento/simbolo-taberna-oficial.svg",
     "hero": {
-      "image": "images/estabelecimento/banner-cerveja-dourada.png",
+      "image": "images/estabelecimento/banner-cerveja-logo-atualizado.png",
       "title": "Taberna Praia",
       "subtitle": "",
       "menuButtonText": "Ver cardápio",
@@ -30,17 +30,17 @@ const LOCAL_RESTAURANT_DATA = {
       "googleMapsEmbedUrl": ""
     },
     "openingHours": [],
-    "footerLogo": "images/estabelecimento/logo-taberna-footer-favicon.png"
+    "footerLogo": "images/estabelecimento/logo-boteco-taberna-preloader.png"
   },
   "theme": {
-    "primary": "#10100F",
-    "secondary": "#FFF8E8",
-    "accent": "#FEC604",
-    "background": "#E8D8B8",
-    "surface": "#F5EBD8",
-    "text": "#281A14",
-    "mutedText": "#665A48",
-    "heroOverlay": "linear-gradient(90deg, rgba(24,16,12,0.86), rgba(24,16,12,0.48) 52%, rgba(24,16,12,0.64)), linear-gradient(0deg, rgba(24,16,12,0.68), transparent 64%)",
+    "primary": "#16324F",
+    "secondary": "#F4F7F9",
+    "accent": "#0296C7",
+    "background": "#F4F7F9",
+    "surface": "#FFFFFF",
+    "text": "#16324F",
+    "mutedText": "#5F6F7C",
+    "heroOverlay": "none",
     "headingFont": "\"Poppins\", system-ui, sans-serif",
     "bodyFont": "\"Poppins\", system-ui, sans-serif",
     "googleFonts": [

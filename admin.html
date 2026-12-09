@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="same-origin">
+  <title>Painel administrativo | Taberna Praia</title>
+  <link rel="stylesheet" href="css/brand.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Taberna Praia - painel administrativo">
+        <img class="brand-logo" src="images/estabelecimento/logo-taberna-oficial.svg" alt="Boteco Taberna Praia">
+        <span>Admin</span>
+      </a>
+      <div class="session-area"><span id="sessionEmail"></span><button id="signOut" class="quiet" type="button" hidden>Sair</button></div>
+    </header>
+
+    <section id="setupNotice" class="notice" hidden></section>
+
+    <section id="loginPanel" class="panel login-panel" hidden>
+      <p class="eyebrow">PAINEL DA TABERNA</p>
+      <h1>Acesso administrativo</h1>
+      <p>Entre com a conta autorizada do estabelecimento.</p>
+      <form id="loginForm" class="stack">
+        <label>E-mail<input name="email" type="email" autocomplete="username" required></label>
+        <label>Senha<input name="password" type="password" autocomplete="current-password" required></label>
+        <button id="resetPassword" class="quiet" type="button">Esqueci minha senha</button>
+        <button class="primary" type="submit">Entrar</button>
+        <p id="loginError" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="deniedPanel" class="panel" hidden>
+      <h1>Acesso não autorizado</h1>
+      <p>Esta conta não está cadastrada como administradora do cardápio.</p>
+    </section>
+
+    <section id="workspace" hidden>
+      <div class="page-heading">
+        <div><p class="eyebrow">GERENCIAMENTO</p><h1>Cardápio</h1></div>
+        <span id="saveState" class="state" role="status">Conectando…</span>
+      </div>
+
+      <nav class="tabs" aria-label="Seções administrativas">
+        <button type="button" class="selected" data-view="overview">Visão geral</button>
+        <button type="button" data-view="products">Produtos</button>
+        <button type="button" data-view="categories">Categorias</button>
+      </nav>
+
+      <section id="view-overview" class="view">
+        <div id="summary" class="summary-grid"></div>
+        <div id="importPanel" class="panel import-panel" hidden>
+          <h2>Preparar o catálogo online</h2>
+          <p>O banco ainda não tem catálogo. Importe os dados atuais do projeto para começar a administrá-los.</p>
+          <button id="importCatalog" type="button" class="primary">Importar catálogo atual</button>
+        </div>
+      </section>
+
+      <section id="view-products" class="view" hidden>
+        <div class="section-heading"><div><h2>Produtos</h2><p>Edite preços, descrições, fotos e disponibilidade.</p></div><button id="addProduct" type="button" class="primary">Adicionar produto</button></div>
+        <div id="productList" class="item-list"></div>
+      </section>
+
+      <section id="view-categories" class="view" hidden>
+        <div class="section-heading"><div><h2>Categorias</h2><p>Altere nomes, ordem e publicação. Uma categoria só pode ser excluída quando estiver vazia.</p></div><button id="addCategory" type="button" class="primary">Criar categoria</button></div>
+        <div id="categoryList" class="item-list"></div>
+      </section>
+
+      <p id="globalMessage" class="global-message" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <dialog id="productDialog">
+    <form id="productForm" class="dialog-form">
+      <div class="dialog-heading"><h2 id="productDialogTitle">Produto</h2><button type="button" class="icon-button" data-close aria-label="Fechar">×</button></div>
+      <input name="originalId" type="hidden">
+      <label>Nome<input name="name" maxlength="120" required></label>
+      <label>Categoria<select name="category" required></select></label>
+      <label>Descrição<textarea name="description" maxlength="1000" rows="3"></textarea></label>
+      <div class="form-grid">
+        <label>Preço único (R$)<input name="price" type="number" min="0" step="0.01"></label>
+        <label>Meia porção (R$)<input name="halfPrice" type="number" min="0" step="0.01"></label>
+        <label>Porção inteira (R$)<input name="fullPrice" type="number" min="0" step="0.01"></label>
+      </div>
+      <label>Variações (uma por linha: nome | preço)<textarea name="variations" rows="4" placeholder="Camarão | 27,90"></textarea></label>
+      <div class="current-image">
+        <span>Fotos atuais</span>
+        <p class="hint">Marque as fotos que deseja remover do produto.</p>
+        <div id="currentImages" class="current-image-list"></div>
+      </div>
+      <label>Adicionar fotos<input name="imageFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+      <label>Como aplicar as fotos<select name="imageMode"><option value="append">Acrescentar às fotos atuais</option><option value="replace">Substituir as fotos atuais</option></select></label>
+      <p class="hint">JPG, PNG ou WebP, até 10 MB por imagem.</p>
+      <label class="check"><input name="available" type="checkbox"> Disponível no estabelecimento</label>
+      <label class="check"><input name="active" type="checkbox"> Mostrar no cardápio público</label>
+      <p class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" class="quiet" data-close>Cancelar</button><button type="submit" class="primary">Salvar produto</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="categoryDialog">
+    <form id="categoryForm" class="dialog-form">
+      <div class="dialog-heading"><h2 id="categoryDialogTitle">Categoria</h2><button type="button" class="icon-button" data-close aria-label="Fechar">×</button></div>
+      <input name="originalId" type="hidden">
+      <label>Nome<input name="name" maxlength="80" required></label>
+      <label class="check"><input name="active" type="checkbox"> Mostrar no cardápio público</label>
+      <p class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" class="quiet" data-close>Cancelar</button><button type="submit" class="primary">Salvar categoria</button></div>
+    </form>
+  </dialog>
+
+  <script src="js/firebase-config.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

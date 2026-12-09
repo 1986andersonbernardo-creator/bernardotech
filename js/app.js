@@ -8,6 +8,8 @@
   "use strict";
 
   var DATA_URL = "data/restaurant.json";
+  var FIREBASE_CONFIG = window.TABERNA_FIREBASE || {};
+  var catalogWatcherStarted = false;
 
   /** Full dataset once loaded */
   var DATA = null;
@@ -34,24 +36,41 @@
   /* =========================================================
      1. DATA LOADING
      ========================================================= */
-function loadRestaurantData() {
-
-    return fetch(DATA_URL, { cache: "no-cache" })
+  function loadRestaurantData() {
+    var localData = function () {
+      return fetch(DATA_URL, { cache: "no-cache" })
         .then(function (res) {
             if (!res.ok) throw new Error("HTTP " + res.status);
             return res.json();
         })
         .catch(function () {
-
             console.warn(
                 "JSON loading blocked. Using embedded restaurant data."
             );
-
-            return LOCAL_RESTAURANT_DATA;
-
+            return window.LOCAL_RESTAURANT_DATA;
         });
+    };
 
-}
+    if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId || !FIREBASE_CONFIG.appId) return localData();
+
+    return import("./firebase-client.js").then(function (firebase) {
+      if (!firebase.isConfigured) throw new Error("Firebase is not configured.");
+      var reference = firebase.doc(firebase.db, "menu_catalog", "main");
+      return firebase.getDoc(reference).then(function (snapshot) {
+        watchCatalogUpdates(firebase, reference, snapshot);
+        if (!snapshot.exists() || !snapshot.data().catalog) {
+          throw new Error("Firebase menu catalog has not been initialized.");
+        }
+        return snapshot.data().catalog;
+      }).catch(function (error) {
+        watchCatalogUpdates(firebase, reference, null);
+        throw error;
+      });
+    }).catch(function (error) {
+      console.warn("Using the local menu because Firebase is unavailable.", error);
+      return localData();
+    });
+  }
 
   /* =========================================================
      2. THEME + FONTS
@@ -74,6 +93,33 @@ function loadRestaurantData() {
     };
     Object.keys(map).forEach(function (key) {
       if (has(map[key])) root.setProperty(key, map[key]);
+    });
+  }
+
+  function watchCatalogUpdates(firebase, reference, initialSnapshot) {
+    if (catalogWatcherStarted) return;
+    catalogWatcherStarted = true;
+    var previousExists = initialSnapshot ? initialSnapshot.exists() : null;
+    var previousCatalog = initialSnapshot && initialSnapshot.exists()
+      ? JSON.stringify(initialSnapshot.data().catalog)
+      : null;
+    firebase.onSnapshot(reference, function (snapshot) {
+      var currentExists = snapshot.exists();
+      var currentCatalog = currentExists ? JSON.stringify(snapshot.data().catalog) : null;
+      if (previousExists === null) {
+        previousExists = currentExists;
+        previousCatalog = currentCatalog;
+        if (currentExists) location.reload();
+        return;
+      }
+      if (currentExists !== previousExists ||
+          (currentExists && currentCatalog !== previousCatalog)) {
+        location.reload();
+      }
+      previousExists = currentExists;
+      previousCatalog = currentCatalog;
+    }, function (error) {
+      console.warn("Keeping the loaded menu because the Firestore listener failed.", error);
     });
   }
 
@@ -121,10 +167,10 @@ function loadRestaurantData() {
       var logo = $("brandLogo");
       logo.src = info.logo; logo.alt = (info.name || "") + " logo"; logo.hidden = false;
     }
-    var footerLogo = info.footerLogo || info.logo;
+    var footerLogo = "images/estabelecimento/logo-boteco-taberna-preloader.png";
     if (has(footerLogo)) {
       var flogo = $("footerLogo");
-      flogo.src = footerLogo; flogo.alt = ""; flogo.hidden = false;
+      flogo.src = footerLogo; flogo.alt = (info.name || "") + " logo"; flogo.hidden = false;
     }
 
     // Nav labels
@@ -138,8 +184,8 @@ function loadRestaurantData() {
     var hero = info.hero || {};
     if (has(hero.image)) {
       var img = $("heroImage");
-      img.src = hero.image;
-      img.alt = info.name ? info.name + " signature dish" : "";
+      img.src = "images/estabelecimento/banner-cerveja-logo-atualizado.png";
+      img.alt = "Banner Boteco Taberna Praia";
       img.hidden = false;
       $("hero").classList.remove("hero-no-image");
     } else {
@@ -179,7 +225,7 @@ function loadRestaurantData() {
       description: info.description,
       servesCuisine: info.cuisine,
       priceRange: info.priceRange || undefined,
-      image: info.hero && info.hero.image ? new URL(info.hero.image, location.href).href : undefined,
+      image: new URL("images/estabelecimento/banner-cerveja-logo-atualizado.png", location.href).href,
       telephone: contact.phone || undefined,
       address: has(loc.address)
         ? { "@type": "PostalAddress", streetAddress: loc.address }
@@ -213,7 +259,9 @@ function loadRestaurantData() {
   function renderCategories(data) {
     var wrap = $("categoryChips");
     var labels = data.labels || {};
-    var cats = [{ id: "all", name: labels.all || "All" }].concat(data.categories || []);
+    var cats = [{ id: "all", name: labels.all || "All" }].concat(
+      (data.categories || []).filter(function (cat) { return cat.active !== false; })
+    );
     wrap.innerHTML = "";
 
     cats.forEach(function (cat) {
@@ -242,6 +290,9 @@ function loadRestaurantData() {
   function filterMenu() {
     var q = state.query.trim().toLowerCase();
     return (DATA.menu || []).filter(function (item) {
+      if (item.active === false) return false;
+      var category = (DATA.categories || []).find(function (cat) { return cat.id === item.category; });
+      if (category && category.active === false) return false;
       var byCat = state.category === "all" || item.category === state.category;
       if (!byCat) return false;
       if (!q) return true;
@@ -440,6 +491,35 @@ function loadRestaurantData() {
     });
   }
 
+  function setupFilterAutoHide() {
+    var filterBar = $("filterBar");
+    if (!filterBar) return;
+
+    var lastScrollY = window.scrollY;
+    var ticking = false;
+
+    window.addEventListener("scroll", function () {
+      if (ticking) return;
+      ticking = true;
+
+      window.requestAnimationFrame(function () {
+        var currentScrollY = window.scrollY;
+        var delta = currentScrollY - lastScrollY;
+
+        if (currentScrollY < 80) {
+          filterBar.classList.remove("is-scroll-hidden");
+        } else if (delta > 12) {
+          filterBar.classList.add("is-scroll-hidden");
+        } else if (delta < -12) {
+          filterBar.classList.remove("is-scroll-hidden");
+        }
+
+        lastScrollY = currentScrollY;
+        ticking = false;
+      });
+    }, { passive: true });
+  }
+
   function setupPhotoViewer() {
     var grid = $("menuGrid");
     var viewer = $("photoViewer");
@@ -565,6 +645,7 @@ function loadRestaurantData() {
         renderContactInfo(data);
         setupSmoothScrolling();
         setupSearch();
+        setupFilterAutoHide();
         setupPhotoViewer();
         $("preloader").hidden = true;
       })

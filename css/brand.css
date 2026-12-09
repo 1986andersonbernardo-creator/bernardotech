@@ -1,0 +1,12 @@
+:root {
+  color-scheme: light;
+  --brand-black: #16324f;
+  --brand-surface: #ffffff;
+  --brand-offwhite: #16324f;
+  --brand-white: #ffffff;
+  --brand-yellow: #0296c7;
+  --brand-blue: #0296c7;
+  --brand-muted: #aeb9bc;
+  --brand-line: rgba(243, 245, 244, .18);
+  --brand-danger: #ff8a80;
+}

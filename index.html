@@ -13,6 +13,7 @@
     <title>Cardápio | Taberna Praia</title>
     <meta name="description" content="Cardápio da Taberna Praia." />
     <link id="favicon" rel="icon" href="data:," />
+    <link rel="stylesheet" href="css/brand.css" />
     <link rel="stylesheet" href="css/style.css" />
     <!-- Google Fonts are injected here at runtime (see loadFonts()) -->
     <script id="schema-jsonld" type="application/ld+json"></script>
@@ -21,7 +22,7 @@
   <body>
     <div class="preloader" id="preloader" role="status" aria-label="Carregando cardapio">
       <div class="preloader-emblem">
-        <img src="images/estabelecimento/logo-taberna-footer-favicon.png" alt="" aria-hidden="true" />
+        <img src="images/estabelecimento/logo-boteco-taberna-preloader.png" alt="" aria-hidden="true" />
       </div>
       <span class="preloader-label">Preparando o cardapio</span>
     </div>
@@ -146,7 +147,7 @@
     <footer class="site-footer">
       <div class="container footer-inner">
         <div class="footer-brand">
-          <img class="footer-logo" id="footerLogo" alt="" hidden />
+          <img class="footer-logo" id="footerLogo" src="images/estabelecimento/logo-boteco-taberna-preloader.png" alt="Boteco Taberna Praia" />
           <span id="footerName"></span>
         </div>
         <div class="footer-links" id="footerLinks"></div>
@@ -168,7 +169,8 @@
       </section>
     </div>
 
+    <script src="js/firebase-config.js"></script>
     <script src="js/restaurant-data.js"></script>
-    <script src="js/app.js"></script>
+    <script type="module" src="js/app.js?v=banner-logo"></script>
   </body>
 </html>
