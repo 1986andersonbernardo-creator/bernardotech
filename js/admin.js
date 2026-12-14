@@ -10,11 +10,10 @@ import {
   doc,
   getDoc,
   onSnapshot,
-  serverTimestamp,
-  setDoc
+  runTransaction,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { deleteObject, getDownloadURL, ref, uploadBytes } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js";
-import { auth, db, storage, isConfigured } from "./firebase-client.js";
+import { auth, db, isConfigured } from "./firebase-client.js";
 
 const $ = (id) => document.getElementById(id);
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -22,6 +21,11 @@ let currentUser = null;
 let catalog = null;
 let catalogExists = false;
 let isAdmin = false;
+let isSavingProduct = false;
+let isSavingCategory = false;
+let selectedImagePreviewUrls = [];
+let stopCatalogWatch = null;
+let pendingImageUploads = new WeakMap();
 
 function setStatus(message, kind = "") {
   const status = $("saveState");
@@ -38,6 +42,45 @@ function say(message = "", kind = "") {
 function setError(form, message = "") {
   const box = form.querySelector(".form-error");
   if (box) box.textContent = message;
+}
+
+function formatAdminError(error) {
+  const messages = {
+    "permission-denied": "Você não possui permissão para salvar estas alterações."
+  };
+  return messages[error && error.code] || error && error.message ||
+    "Não foi possível concluir a operação. Verifique a conexão e tente novamente.";
+}
+
+function clearSelectedImagePreview() {
+  selectedImagePreviewUrls.forEach((url) => URL.revokeObjectURL(url));
+  selectedImagePreviewUrls = [];
+  $("selectedImagePreview").replaceChildren();
+  $("selectedImagePreview").hidden = true;
+  $("imageUploadProgress").hidden = true;
+  $("imageUploadProgressBar").value = 0;
+  $("imageUploadStatus").textContent = "";
+}
+
+function previewSelectedImages(event) {
+  clearSelectedImagePreview();
+  const files = Array.from(event.currentTarget.files || []);
+  const preview = $("selectedImagePreview");
+  if (!files.length) return;
+  files.forEach((file) => {
+    const url = URL.createObjectURL(file);
+    selectedImagePreviewUrls.push(url);
+    const item = document.createElement("span");
+    item.className = "selected-image-item";
+    const image = document.createElement("img");
+    image.src = url;
+    image.alt = "";
+    const name = document.createElement("span");
+    name.textContent = file.name;
+    item.append(image, name);
+    preview.appendChild(item);
+  });
+  preview.hidden = false;
 }
 
 function button(label, className, action) {
@@ -67,26 +110,81 @@ async function loadCatalog() {
   }
 }
 
-async function saveCatalog() {
-  await setDoc(doc(db, "menu_catalog", "main"), {
-    catalog,
-    updatedAt: serverTimestamp()
+function watchCatalog() {
+  if (stopCatalogWatch) stopCatalogWatch();
+  stopCatalogWatch = onSnapshot(doc(db, "menu_catalog", "main"), (snapshot) => {
+    const nextCatalog = snapshot.exists() ? snapshot.data().catalog : null;
+    if (nextCatalog && (!Array.isArray(nextCatalog.menu) || !Array.isArray(nextCatalog.categories))) {
+      setStatus("Catálogo online inválido", "error");
+      say("O catálogo atualizado no Firebase tem um formato inválido.", "error");
+      return;
+    }
+    catalogExists = snapshot.exists();
+    catalog = nextCatalog;
+    renderAll();
+    setStatus(catalogExists ? "Sincronizado" : "Catálogo ainda não importado", catalogExists ? "saved" : "");
+  }, (error) => {
+    console.error("Could not watch the Firebase menu catalog.", error);
+    setStatus("Falha na sincronização", "error");
+    say(formatAdminError(error), "error");
   });
-  catalogExists = true;
+}
+
+function stableSerialize(value) {
+  if (Array.isArray(value)) return "[" + value.map(stableSerialize).join(",") + "]";
+  if (value && typeof value === "object") {
+    return "{" + Object.keys(value).sort().map((key) =>
+      JSON.stringify(key) + ":" + stableSerialize(value[key])
+    ).join(",") + "}";
+  }
+  if (value === undefined) return "undefined";
+  return JSON.stringify(value);
 }
 
 async function persistMutation(mutator) {
-  const previous = clone(catalog);
   try {
-    mutator();
     setStatus("Salvando…");
-    await saveCatalog();
+    const reference = doc(db, "menu_catalog", "main");
+    const savedCatalog = await runTransaction(db, async (transaction) => {
+      const snapshot = await transaction.get(reference);
+      if (!snapshot.exists()) throw new Error("O catálogo online não foi encontrado.");
+      const latest = snapshot.data().catalog;
+      if (!latest || !Array.isArray(latest.menu) || !Array.isArray(latest.categories)) {
+        throw new Error("O catálogo online tem um formato inválido.");
+      }
+      const next = clone(latest);
+      mutator(next);
+      const locks = snapshot.data().imageCleanupLocks;
+      if (locks !== undefined && !Array.isArray(locks)) {
+        throw new Error("Não foi possível verificar a limpeza de imagens; nenhuma alteração foi salva.");
+      }
+      if ((locks || []).some((lock) =>
+        lock && catalogReferencesImage(next, lock.fileId, lock.url)
+      )) {
+        throw new Error("Uma foto está em verificação de limpeza. Aguarde e tente novamente.");
+      }
+      transaction.update(reference, {
+        catalog: next,
+        updatedAt: serverTimestamp()
+      });
+      return next;
+    });
+    catalog = savedCatalog;
+    catalogExists = true;
     renderAll();
     setStatus("Salvo", "saved");
     say("Alterações salvas. O cardápio público é atualizado automaticamente.", "success");
   } catch (error) {
-    catalog = previous;
-    renderAll();
+    try {
+      const latest = await getDoc(doc(db, "menu_catalog", "main"));
+      if (latest.exists() && latest.data().catalog) {
+        catalog = latest.data().catalog;
+        catalogExists = true;
+        renderAll();
+      }
+    } catch (refreshError) {
+      console.error("Could not refresh the menu catalog after a failed save.", refreshError);
+    }
     setStatus("Falha ao salvar", "error");
     say(error.message, "error");
     throw error;
@@ -121,59 +219,58 @@ function productImages(item) {
   return images.length ? images : (item.image ? [item.image] : []);
 }
 
-function storageReferenceForDownloadUrl(imageUrl) {
-  let parsedUrl;
-  try {
-    parsedUrl = new URL(imageUrl);
-  } catch {
-    return null;
-  }
-  if (parsedUrl.hostname !== "firebasestorage.googleapis.com") return null;
-
-  const segments = parsedUrl.pathname.split("/");
-  let bucket;
-  let objectPath;
-  try {
-    bucket = decodeURIComponent(segments[3] || "");
-    objectPath = decodeURIComponent(segments.slice(5).join("/"));
-  } catch {
-    return null;
-  }
-  if (segments[1] !== "v0" || segments[2] !== "b" || segments[4] !== "o" ||
-      bucket !== storage.app.options.storageBucket || !objectPath) return null;
-  try {
-    return ref(storage, objectPath);
-  } catch (error) {
-    console.error("Could not resolve a Firebase Storage image reference.", error);
-    throw error;
-  }
+function productImageAssets(item) {
+  return Array.isArray(item.imageAssets)
+    ? item.imageAssets.filter((asset) =>
+      asset && typeof asset.url === "string" && typeof asset.fileId === "string"
+    )
+    : [];
 }
 
-async function removeUnusedImages(imageUrls) {
-  const failures = [];
-  for (const imageUrl of new Set(imageUrls)) {
-    const stillReferenced = catalog.menu.some((item) => productImages(item).includes(imageUrl));
-    if (stillReferenced) continue;
+function catalogReferencesImage(value, fileId, url) {
+  return value.menu.some((item) =>
+    productImages(item).includes(url) ||
+    productImageAssets(item).some((asset) =>
+      asset.fileId === fileId || asset.url === url
+    )
+  );
+}
 
-    let imageRef;
-    try {
-      imageRef = storageReferenceForDownloadUrl(imageUrl);
-    } catch (error) {
-      failures.push(error);
-      continue;
-    }
-    if (!imageRef) continue;
-    try {
-      await deleteObject(imageRef);
-    } catch (error) {
-      if (error.code === "storage/object-not-found") continue;
-      console.error("Could not remove an unused menu image from Firebase Storage.", error);
-      failures.push(error);
+async function imageApiRequest(method, payload) {
+  const account = auth.currentUser;
+  if (!account) throw new Error("Sua sessão expirou. Entre novamente para continuar.");
+  const token = await account.getIdToken();
+  const response = await fetch("/api/image-assets", {
+    method,
+    headers: {
+      Authorization: "Bearer " + token,
+      ...(payload ? { "Content-Type": "application/json" } : {})
+    },
+    body: payload ? JSON.stringify(payload) : undefined
+  });
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    result = null;
+  }
+  if (!response.ok) {
+    throw new Error(result && result.error
+      ? result.error
+      : "A API de imagens não conseguiu concluir a operação.");
+  }
+  return result || {};
+}
+
+async function queueImageCleanups(assets) {
+  const uniqueAssets = new Map(assets.map((asset) => [asset.fileId, asset]));
+  for (const asset of uniqueAssets.values()) {
+    const result = await imageApiRequest("DELETE", asset);
+    if (!result.queued || !result.eligibleAt) {
+      throw new Error("A imagem não foi registrada para limpeza segura.");
     }
   }
-  if (failures.length) {
-    say(`As alterações foram salvas, mas ${failures.length} foto(s) não puderam ser removidas do Storage. Confira as regras e tente novamente.`, "error");
-  }
+  return uniqueAssets.size;
 }
 
 function productPrice(item) {
@@ -190,6 +287,13 @@ function productPrice(item) {
 function categoryName(id) {
   const category = (catalog.categories || []).find((item) => item.id === id);
   return category ? category.name : "Categoria removida";
+}
+
+function moveById(items, id, direction) {
+  const index = items.findIndex((item) => item.id === id);
+  const targetIndex = index + direction;
+  if (index < 0 || targetIndex < 0 || targetIndex >= items.length) return;
+  [items[index], items[targetIndex]] = [items[targetIndex], items[index]];
 }
 
 function renderProducts() {
@@ -220,13 +324,13 @@ function renderProducts() {
     order.className = "order-actions";
     const up = button("↑", "quiet", () => {
       if (!index) return;
-      persistMutation(() => { [catalog.menu[index - 1], catalog.menu[index]] = [catalog.menu[index], catalog.menu[index - 1]]; }).catch(() => {});
+      persistMutation((working) => moveById(working.menu, item.id, -1)).catch(() => {});
     });
     up.setAttribute("aria-label", "Mover produto para cima");
     up.disabled = index === 0;
     const down = button("↓", "quiet", () => {
       if (index >= catalog.menu.length - 1) return;
-      persistMutation(() => { [catalog.menu[index + 1], catalog.menu[index]] = [catalog.menu[index], catalog.menu[index + 1]]; }).catch(() => {});
+      persistMutation((working) => moveById(working.menu, item.id, 1)).catch(() => {});
     });
     down.setAttribute("aria-label", "Mover produto para baixo");
     down.disabled = index >= catalog.menu.length - 1;
@@ -237,14 +341,35 @@ function renderProducts() {
     actions.className = "row-actions";
     actions.appendChild(button("Editar", "quiet", () => openProduct(item)));
     actions.appendChild(button(item.active === false ? "Reativar" : "Ocultar", "quiet", () => {
-      persistMutation(() => { item.active = item.active === false; }).catch(() => {});
+      persistMutation((working) => {
+        const current = working.menu.find((product) => product.id === item.id);
+        if (!current) throw new Error("Este produto foi removido por outro administrador.");
+        current.active = current.active === false;
+      }).catch(() => {});
     }));
     actions.appendChild(button("Excluir", "danger", () => {
       if (!window.confirm(`Excluir “${item.name || "este produto"}” do catálogo?`)) return;
-      const images = productImages(item);
-      persistMutation(() => { catalog.menu.splice(index, 1); })
-        .then(() => removeUnusedImages(images))
-        .catch(() => {});
+      let removedItem;
+      queueImageCleanups(productImageAssets(item))
+        .then(() => persistMutation((working) => {
+          const currentIndex = working.menu.findIndex((product) => product.id === item.id);
+          if (currentIndex < 0) throw new Error("Este produto já foi removido.");
+          removedItem = working.menu[currentIndex];
+          if (stableSerialize(removedItem) !== stableSerialize(item)) {
+            throw new Error("O produto foi alterado por outro administrador. Atualize e tente novamente.");
+          }
+          working.menu.splice(currentIndex, 1);
+        }))
+        .then(() => {
+          if (productImageAssets(removedItem).length) {
+            say("Produto removido. As fotos ImageKit foram registradas para verificação após o prazo de retenção.", "success");
+          }
+        })
+        .catch((error) => {
+          console.error("Could not remove the menu product.", error);
+          setStatus("Falha ao excluir", "error");
+          say(formatAdminError(error), "error");
+        });
     }));
     row.appendChild(actions);
     list.appendChild(row);
@@ -272,12 +397,12 @@ function renderCategories() {
     order.className = "order-actions";
     const up = button("↑", "quiet", () => {
       if (!index) return;
-      persistMutation(() => { [catalog.categories[index - 1], catalog.categories[index]] = [catalog.categories[index], catalog.categories[index - 1]]; }).catch(() => {});
+      persistMutation((working) => moveById(working.categories, item.id, -1)).catch(() => {});
     });
     up.disabled = !index;
     const down = button("↓", "quiet", () => {
       if (index >= catalog.categories.length - 1) return;
-      persistMutation(() => { [catalog.categories[index + 1], catalog.categories[index]] = [catalog.categories[index], catalog.categories[index + 1]]; }).catch(() => {});
+      persistMutation((working) => moveById(working.categories, item.id, 1)).catch(() => {});
     });
     down.disabled = index >= catalog.categories.length - 1;
     order.append(up, down);
@@ -287,7 +412,11 @@ function renderCategories() {
     actions.className = "row-actions";
     actions.appendChild(button("Editar", "quiet", () => openCategory(item)));
     actions.appendChild(button(item.active === false ? "Reativar" : "Ocultar", "quiet", () => {
-      persistMutation(() => { item.active = item.active === false; }).catch(() => {});
+      persistMutation((working) => {
+        const current = working.categories.find((category) => category.id === item.id);
+        if (!current) throw new Error("Esta categoria foi removida por outro administrador.");
+        current.active = current.active === false;
+      }).catch(() => {});
     }));
     actions.appendChild(button("Excluir", "danger", () => {
       if (catalog.menu.some((product) => product.category === item.id)) {
@@ -295,7 +424,17 @@ function renderCategories() {
         return;
       }
       if (!window.confirm(`Excluir a categoria “${item.name}”?`)) return;
-      persistMutation(() => { catalog.categories.splice(index, 1); }).catch(() => {});
+      persistMutation((working) => {
+        const currentIndex = working.categories.findIndex((category) => category.id === item.id);
+        if (currentIndex < 0) throw new Error("Esta categoria já foi removida.");
+        if (working.menu.some((product) => product.category === item.id)) {
+          throw new Error("A categoria recebeu produtos enquanto você a editava. Mova-os antes de excluir.");
+        }
+        if (stableSerialize(working.categories[currentIndex]) !== stableSerialize(item)) {
+          throw new Error("A categoria foi alterada por outro administrador. Atualize e tente novamente.");
+        }
+        working.categories.splice(currentIndex, 1);
+      }).catch(() => {});
     }));
     row.appendChild(actions);
     list.appendChild(row);
@@ -332,7 +471,9 @@ function fillCategorySelect(selected) {
 function openProduct(item) {
   const form = $("productForm");
   form.reset();
+  clearSelectedImagePreview();
   setError(form);
+  form.dataset.originalItem = item ? JSON.stringify(item) : "";
   $("productDialogTitle").textContent = item ? "Editar produto" : "Novo produto";
   form.elements.namedItem("originalId").value = item ? item.id : "";
   form.elements.namedItem("name").value = item ? item.name || "" : "";
@@ -399,34 +540,105 @@ function parseVariations(value) {
 }
 
 async function uploadImages(productId, files) {
-  const urls = [];
+  const allowedTypes = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp"]);
+  files.forEach((file) => {
+    if (file.type && !allowedTypes.has(file.type.toLowerCase())) {
+      throw new Error("Formato de imagem não permitido. Use JPG, PNG ou WebP.");
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      throw new Error("O arquivo ultrapassa o limite de 10 MB por imagem.");
+    }
+  });
+  const progress = $("imageUploadProgress");
+  const progressBar = $("imageUploadProgressBar");
+  const progressText = $("imageUploadStatus");
+  progress.hidden = false;
+  progressBar.value = 0;
+  const assets = [];
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error("Use arquivos JPG, PNG ou WebP.");
-    if (file.size > 10 * 1024 * 1024) throw new Error("Cada imagem deve ter até 10 MB.");
-    const fileName = file.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-|-$/g, "") || "foto";
-    const path = "menu/" + productId + "/" + Date.now() + "-" + (i + 1) + "-" + fileName;
-    const fileRef = ref(storage, path);
-    await uploadBytes(fileRef, file, { contentType: file.type });
-    urls.push(await getDownloadURL(fileRef));
+    let asset = pendingImageUploads.get(file);
+    if (!asset) {
+      asset = await uploadImageFile(file, productId, (fileProgress) => {
+        const overallProgress = Math.round(((i + fileProgress) / files.length) * 100);
+        progressBar.value = overallProgress;
+        progressText.textContent = `Enviando foto ${i + 1} de ${files.length} (${overallProgress}%).`;
+      });
+      pendingImageUploads.set(file, asset);
+    }
+    assets.push(asset);
+    progressBar.value = Math.round(((i + 1) / files.length) * 100);
   }
-  return urls;
+  progressBar.value = 100;
+  progressText.textContent = "Envio concluído.";
+  return assets;
+}
+
+async function uploadImageFile(file, productId, onProgress) {
+  const account = auth.currentUser;
+  if (!account) throw new Error("Sua sessão expirou. Entre novamente para enviar imagens.");
+  const token = await account.getIdToken();
+  const formData = new FormData();
+  formData.append("productId", productId);
+  formData.append("file", file, file.name);
+
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("POST", "/api/image-assets");
+    request.timeout = 120000;
+    request.setRequestHeader("Authorization", "Bearer " + token);
+    request.upload.addEventListener("progress", (event) => {
+      if (event.lengthComputable) onProgress(event.loaded / event.total);
+    });
+    request.addEventListener("load", () => {
+      let result;
+      try {
+        result = JSON.parse(request.responseText);
+      } catch {
+        reject(new Error("A API de imagens retornou uma resposta inválida."));
+        return;
+      }
+      if (request.status < 200 || request.status >= 300) {
+        reject(new Error(result.error || "Não foi possível enviar a imagem."));
+        return;
+      }
+      if (!result.url || !result.fileId) {
+        reject(new Error("A API não retornou os dados da imagem."));
+        return;
+      }
+      resolve({ url: result.url, fileId: result.fileId });
+    });
+    request.addEventListener("error", () => {
+      reject(new Error("Falha de conexão durante o envio da imagem."));
+    });
+    request.addEventListener("timeout", () => {
+      reject(new Error("O envio excedeu o tempo limite. Verifique a conexão e tente novamente."));
+    });
+    request.addEventListener("abort", () => {
+      reject(new Error("O envio da imagem foi interrompido."));
+    });
+    request.send(formData);
+  });
 }
 
 async function submitProduct(event) {
   event.preventDefault();
+  if (isSavingProduct) return;
   const form = event.currentTarget;
+  const submitButton = form.querySelector('button[type="submit"]');
+  isSavingProduct = true;
+  submitButton.disabled = true;
+  form.setAttribute("aria-busy", "true");
   setError(form);
-  const originalId = formValue(form, "originalId");
-  const existingIndex = catalog.menu.findIndex((item) => item.id === originalId);
-  const existing = existingIndex >= 0 ? catalog.menu[existingIndex] : null;
-  let removedImages = [];
+  const originalItem = form.dataset.originalItem
+    ? JSON.parse(form.dataset.originalItem)
+    : null;
+  const files = Array.from(form.elements.namedItem("imageFiles").files || []);
   try {
     const name = formValue(form, "name").trim();
     if (!name) throw new Error("Informe o nome do produto.");
-    const id = existing ? existing.id : uniqueProductId(name);
-    const item = existing ? clone(existing) : { id, sourceNumber: null };
+    const id = originalItem ? originalItem.id : uniqueProductId(name);
+    const item = originalItem ? clone(originalItem) : { id, sourceNumber: null };
     item.name = name;
     item.category = formValue(form, "category");
     item.description = formValue(form, "description").trim();
@@ -439,22 +651,32 @@ async function submitProduct(event) {
     const variations = parseVariations(formValue(form, "variations"));
     if (variations.length) item.variations = variations; else delete item.variations;
 
-    const files = Array.from(form.elements.namedItem("imageFiles").files || []);
+    const imageMode = form.elements.namedItem("imageMode").value;
     const selectedForRemoval = new Set(Array.from(
       form.querySelectorAll("[data-remove-image]:checked"),
       (checkbox) => checkbox.value
     ));
+    const replacingExistingPhotos = files.length > 0 &&
+      imageMode === "replace" && productImages(item).length > 0;
+    if (selectedForRemoval.size || replacingExistingPhotos) {
+      if (!window.confirm("As fotos selecionadas sairão do produto. Fotos ImageKit só serão apagadas depois de salvar e se não estiverem em uso. Continuar?")) {
+        return;
+      }
+    }
+    let removedImageAssets = [];
     if (files.length || selectedForRemoval.size) {
       let photos = productImages(item).filter((src) => !selectedForRemoval.has(src));
-      const previousPhotos = productImages(item);
+      const previousAssets = productImageAssets(item);
+      let uploadedAssets = [];
       if (files.length) {
         setStatus("Enviando fotos…");
-        const newUrls = await uploadImages(id, files);
-        photos = form.elements.namedItem("imageMode").value === "replace"
+        uploadedAssets = await uploadImages(id, files);
+        const newUrls = uploadedAssets.map((asset) => asset.url);
+        photos = imageMode === "replace"
           ? newUrls
           : photos.concat(newUrls);
       }
-      removedImages = previousPhotos.filter((src) => !photos.includes(src));
+      removedImageAssets = previousAssets.filter((asset) => !photos.includes(asset.url));
       if (photos.length) {
         item.images = photos;
         item.image = photos[0];
@@ -462,17 +684,51 @@ async function submitProduct(event) {
         delete item.images;
         delete item.image;
       }
+      const retainedAssets = previousAssets.filter((asset) => photos.includes(asset.url));
+      const imageAssets = retainedAssets.concat(uploadedAssets)
+        .filter((asset, index, all) =>
+          all.findIndex((candidate) => candidate.fileId === asset.fileId) === index
+        );
+      if (imageAssets.length) item.imageAssets = imageAssets;
+      else delete item.imageAssets;
     }
 
-    await persistMutation(() => {
-      if (existingIndex >= 0) catalog.menu[existingIndex] = item;
-      else catalog.menu.push(item);
+    const queuedCleanups = await queueImageCleanups(removedImageAssets);
+    await persistMutation((working) => {
+      const existingIndex = working.menu.findIndex((product) => product.id === id);
+      if (!working.categories.some((category) => category.id === item.category)) {
+        throw new Error("A categoria selecionada foi removida. Escolha outra categoria.");
+      }
+      if (originalItem) {
+        if (existingIndex < 0) throw new Error("Este produto foi removido por outro administrador.");
+        if (stableSerialize(working.menu[existingIndex]) !== stableSerialize(originalItem)) {
+          throw new Error("O produto foi alterado por outro administrador. Atualize e tente novamente.");
+        }
+        working.menu[existingIndex] = item;
+        return;
+      }
+      if (existingIndex >= 0) {
+        throw new Error("Outro administrador cadastrou um produto com este identificador. Tente novamente.");
+      }
+      working.menu.push(item);
     });
-    await removeUnusedImages(removedImages);
+    files.forEach((file) => pendingImageUploads.delete(file));
+    if (queuedCleanups) {
+      say("Alterações salvas. As fotos antigas foram registradas para verificação após o prazo de retenção.", "success");
+    }
     $("productDialog").close();
   } catch (error) {
-    setError(form, error.message);
+    console.error("Could not save the menu product.", error);
+    const retainedUploads = files.some((file) => pendingImageUploads.has(file));
+    const retainedNotice = retainedUploads
+      ? " As imagens já enviadas foram mantidas no ImageKit; tente salvar novamente para vinculá-las."
+      : "";
+    setError(form, formatAdminError(error) + retainedNotice);
     setStatus("Falha ao salvar", "error");
+  } finally {
+    isSavingProduct = false;
+    submitButton.disabled = false;
+    form.removeAttribute("aria-busy");
   }
 }
 
@@ -480,6 +736,7 @@ function openCategory(item) {
   const form = $("categoryForm");
   form.reset();
   setError(form);
+  form.dataset.originalCategory = item ? JSON.stringify(item) : "";
   $("categoryDialogTitle").textContent = item ? "Editar categoria" : "Nova categoria";
   form.elements.namedItem("originalId").value = item ? item.id : "";
   form.elements.namedItem("name").value = item ? item.name || "" : "";
@@ -489,33 +746,51 @@ function openCategory(item) {
 
 async function submitCategory(event) {
   event.preventDefault();
+  if (isSavingCategory) return;
   const form = event.currentTarget;
+  const submitButton = form.querySelector('button[type="submit"]');
+  isSavingCategory = true;
+  submitButton.disabled = true;
+  form.setAttribute("aria-busy", "true");
   setError(form);
   try {
     const name = formValue(form, "name").trim();
     if (!name) throw new Error("Informe o nome da categoria.");
     const originalId = formValue(form, "originalId");
-    const category = catalog.categories.find((item) => item.id === originalId);
-    if (category) {
-      await persistMutation(() => {
+    const originalCategory = form.dataset.originalCategory
+      ? JSON.parse(form.dataset.originalCategory)
+      : null;
+    if (originalCategory) {
+      await persistMutation((working) => {
+        const category = working.categories.find((item) => item.id === originalId);
+        if (!category) throw new Error("Esta categoria foi removida por outro administrador.");
+        if (stableSerialize(category) !== stableSerialize(originalCategory)) {
+          throw new Error("A categoria foi alterada por outro administrador. Atualize e tente novamente.");
+        }
         category.name = name;
         category.active = form.elements.namedItem("active").checked;
       });
     } else {
-      const base = slug(name);
-      let id = base;
-      let n = 2;
-      while (catalog.categories.some((item) => item.id === id)) id = base + "-" + n++;
-      await persistMutation(() => catalog.categories.push({
-        id,
-        name,
-        active: form.elements.namedItem("active").checked
-      }));
+      await persistMutation((working) => {
+        const base = slug(name);
+        let id = base;
+        let n = 2;
+        while (working.categories.some((item) => item.id === id)) id = base + "-" + n++;
+        working.categories.push({
+          id,
+          name,
+          active: form.elements.namedItem("active").checked
+        });
+      });
     }
     $("categoryDialog").close();
   } catch (error) {
     setError(form, error.message);
     setStatus("Falha ao salvar", "error");
+  } finally {
+    isSavingCategory = false;
+    submitButton.disabled = false;
+    form.removeAttribute("aria-busy");
   }
 }
 
@@ -525,17 +800,35 @@ async function importLocalCatalog() {
   try {
     const response = await fetch("data/restaurant.json", { cache: "no-store" });
     if (!response.ok) throw new Error("Não foi possível ler o catálogo atual do projeto.");
-    catalog = await response.json();
-    if (!Array.isArray(catalog.menu) || !Array.isArray(catalog.categories)) throw new Error("O catálogo local tem um formato inválido.");
-    await saveCatalog();
+    const importedCatalog = await response.json();
+    if (!Array.isArray(importedCatalog.menu) || !Array.isArray(importedCatalog.categories)) throw new Error("O catálogo local tem um formato inválido.");
+    const reference = doc(db, "menu_catalog", "main");
+    const imported = await runTransaction(db, async (transaction) => {
+      const snapshot = await transaction.get(reference);
+      if (snapshot.exists()) return false;
+      transaction.set(reference, {
+        catalog: importedCatalog,
+        updatedAt: serverTimestamp()
+      });
+      return true;
+    });
+    if (!imported) {
+      await loadCatalog();
+      renderAll();
+      setStatus("Catálogo online preservado", "saved");
+      say("Já existe um catálogo online. Nenhum dado foi substituído.", "success");
+      return;
+    }
+    catalog = importedCatalog;
+    catalogExists = true;
     renderAll();
     setStatus("Catálogo importado", "saved");
     say("Catálogo importado. Agora você pode editar produtos e categorias.", "success");
   } catch (error) {
-    catalog = null;
-    importButton.disabled = false;
     setStatus("Falha ao importar", "error");
     say(error.message, "error");
+  } finally {
+    importButton.disabled = false;
   }
 }
 
@@ -582,6 +875,10 @@ function bindEvents() {
   });
   $("signOut").addEventListener("click", () => signOut(auth));
   $("productForm").addEventListener("submit", submitProduct);
+  $("productForm").elements.namedItem("imageFiles").addEventListener("change", previewSelectedImages);
+  $("productDialog").addEventListener("cancel", (event) => {
+    if (isSavingProduct) event.preventDefault();
+  });
   $("categoryForm").addEventListener("submit", submitCategory);
   $("importCatalog").addEventListener("click", importLocalCatalog);
   $("addProduct").addEventListener("click", () => {
@@ -590,13 +887,20 @@ function bindEvents() {
   });
   $("addCategory").addEventListener("click", () => { if (catalog) openCategory(null); });
   document.querySelectorAll(".tabs [data-view]").forEach((tab) => tab.addEventListener("click", () => switchView(tab.dataset.view)));
-  document.querySelectorAll("[data-close]").forEach((el) => el.addEventListener("click", () => el.closest("dialog").close()));
-  [$("productDialog"), $("categoryDialog")].forEach((dialog) => dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
+  document.querySelectorAll("[data-close]").forEach((el) => el.addEventListener("click", () => {
+    if (!isSavingProduct) el.closest("dialog").close();
   }));
+  [$("productDialog"), $("categoryDialog")].forEach((dialog) => dialog.addEventListener("click", (event) => {
+    if (!isSavingProduct && event.target === dialog) dialog.close();
+  }));
+  $("productDialog").addEventListener("close", clearSelectedImagePreview);
 }
 
 async function activateAccount(account) {
+  if (stopCatalogWatch) {
+    stopCatalogWatch();
+    stopCatalogWatch = null;
+  }
   currentUser = account;
   $("sessionEmail").textContent = account.email || "Conta autenticada";
   $("signOut").hidden = false;
@@ -613,6 +917,7 @@ async function activateAccount(account) {
     renderAll();
     $("workspace").hidden = false;
     setStatus(catalogExists ? "Conectado" : "Catálogo ainda não importado", catalogExists ? "saved" : "");
+    watchCatalog();
     switchView("overview");
   } catch (error) {
     $("workspace").hidden = true;
@@ -625,13 +930,19 @@ async function activateAccount(account) {
 document.addEventListener("DOMContentLoaded", () => {
   bindEvents();
   if (!isConfigured) {
-    $("setupNotice").innerHTML = "<strong>Configuração necessária.</strong> Preencha os dados do app web Firebase em <code>js/firebase-config.js</code>. Ative Authentication por e-mail/senha, Cloud Firestore e Storage, depois siga <code>ADMIN_SETUP.md</code>.";
+    $("setupNotice").innerHTML = "<strong>Configuração necessária.</strong> Preencha os dados do app web Firebase em <code>js/firebase-config.js</code>. Ative Authentication por e-mail/senha e Cloud Firestore e configure a API de imagens conforme <code>ADMIN_SETUP.md</code>.";
     $("setupNotice").hidden = false;
     return;
   }
   onAuthStateChanged(auth, (account) => {
     currentUser = account;
     if (!account) {
+      if (stopCatalogWatch) {
+        stopCatalogWatch();
+        stopCatalogWatch = null;
+      }
+      catalog = null;
+      catalogExists = false;
       isAdmin = false;
       $("workspace").hidden = true;
       $("deniedPanel").hidden = true;

@@ -1,0 +1,105 @@
+const {
+  cert,
+  getApps,
+  initializeApp
+} = require("firebase-admin/app");
+const { getAuth } = require("firebase-admin/auth");
+const { getFirestore } = require("firebase-admin/firestore");
+
+class AuthenticationError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.name = "AuthenticationError";
+    this.status = status;
+  }
+}
+
+function firebaseServices() {
+  const rawAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  if (!rawAccount) {
+    throw new AuthenticationError("A autenticação do servidor não está configurada.", 503);
+  }
+
+  let serviceAccount;
+  try {
+    serviceAccount = JSON.parse(rawAccount);
+  } catch {
+    throw new AuthenticationError("A credencial do servidor Firebase é inválida.", 503);
+  }
+  if (!serviceAccount.project_id || !serviceAccount.client_email || !serviceAccount.private_key) {
+    throw new AuthenticationError("A credencial do servidor Firebase é inválida.", 503);
+  }
+
+  const appName = "taberna-imagekit-api";
+  let app = getApps().find((candidate) => candidate.name === appName);
+  if (!app) {
+    try {
+      app = initializeApp({
+        credential: cert(serviceAccount),
+        projectId: serviceAccount.project_id
+      }, appName);
+    } catch (error) {
+      console.error("Could not initialize Firebase Admin.", {
+        code: error.code || "unknown",
+        name: error.name || "Error"
+      });
+      throw new AuthenticationError("A credencial do servidor Firebase não pôde ser inicializada.", 503);
+    }
+  }
+  return {
+    auth: getAuth(app),
+    db: getFirestore(app)
+  };
+}
+
+async function requireMenuAdmin(request, getServices = firebaseServices) {
+  const authorization = request.headers.authorization || "";
+  const match = /^Bearer\s+(.+)$/i.exec(authorization);
+  if (!match) {
+    throw new AuthenticationError("Entre novamente para continuar.", 401);
+  }
+
+  const services = getServices();
+  let decodedToken;
+  try {
+    decodedToken = await services.auth.verifyIdToken(match[1], true);
+  } catch (error) {
+    const invalidTokenCodes = new Set([
+      "auth/argument-error",
+      "auth/id-token-expired",
+      "auth/id-token-revoked",
+      "auth/invalid-id-token",
+      "auth/user-disabled",
+      "auth/user-not-found"
+    ]);
+    if (invalidTokenCodes.has(error.code)) {
+      throw new AuthenticationError("A sessão expirou ou não é válida. Entre novamente.", 401);
+    }
+    console.error("Could not verify the Firebase ID token.", {
+      code: error.code || "unknown",
+      name: error.name || "Error"
+    });
+    throw new AuthenticationError("Não foi possível validar a sessão agora.", 503);
+  }
+
+  let membership;
+  try {
+    membership = await services.db.doc("menu_admins/" + decodedToken.uid).get();
+  } catch (error) {
+    console.error("Could not verify the menu administrator membership.", {
+      code: error.code || "unknown",
+      name: error.name || "Error"
+    });
+    throw new AuthenticationError("Não foi possível verificar a autorização agora.", 503);
+  }
+  if (!membership.exists || membership.data().enabled !== true) {
+    throw new AuthenticationError("Esta conta não tem autorização administrativa.", 403);
+  }
+  return { uid: decodedToken.uid, db: services.db };
+}
+
+module.exports = {
+  AuthenticationError,
+  firebaseServices,
+  requireMenuAdmin
+};

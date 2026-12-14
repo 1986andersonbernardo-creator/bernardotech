@@ -83,6 +83,11 @@ dialog::backdrop { background: rgba(22,50,79,.45); }
 .current-image-item { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
 .current-image-item img { width: 72px; height: 72px; border-radius: 4px; object-fit: cover; }
 .current-image-item input { width: 18px; min-height: 18px; }
+.selected-image-preview { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.selected-image-item { display: grid; width: 96px; gap: 4px; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.selected-image-item img { width: 96px; height: 72px; border-radius: 4px; object-fit: cover; background: var(--paper); }
+.image-upload-progress { display: grid; gap: 6px; margin-top: 12px; color: var(--muted); font-size: 12px; }
+.image-upload-progress progress { width: 100%; accent-color: var(--accent); }
 .hint { color: var(--muted); font-size: 12px; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; }
 .form-error, .error { min-height: 20px; margin: 0; color: var(--danger); font-size: 13px; }

@@ -92,7 +92,12 @@
         <p class="hint">Marque as fotos que deseja remover do produto.</p>
         <div id="currentImages" class="current-image-list"></div>
       </div>
-      <label>Adicionar fotos<input name="imageFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+      <label>Adicionar fotos<input name="imageFiles" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple></label>
+      <div id="selectedImagePreview" class="selected-image-preview" hidden aria-label="Pré-visualização das fotos selecionadas"></div>
+      <div id="imageUploadProgress" class="image-upload-progress" hidden>
+        <progress id="imageUploadProgressBar" max="100" value="0" aria-label="Progresso do envio das fotos"></progress>
+        <span id="imageUploadStatus" role="status" aria-live="polite"></span>
+      </div>
       <label>Como aplicar as fotos<select name="imageMode"><option value="append">Acrescentar às fotos atuais</option><option value="replace">Substituir as fotos atuais</option></select></label>
       <p class="hint">JPG, PNG ou WebP, até 10 MB por imagem.</p>
       <label class="check"><input name="available" type="checkbox"> Disponível no estabelecimento</label>

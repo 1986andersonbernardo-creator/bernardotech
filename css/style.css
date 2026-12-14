@@ -51,6 +51,8 @@ h1, h2, h3 { margin: 0; font-family: var(--heading-font, "Poppins", system-ui, s
 #menuTitle { font-family: "Cinzel", Georgia, serif; font-weight: 700; letter-spacing: .04em; }
 .section-title::after { display: block; width: 66px; height: 2px; margin: 12px auto 0; background: var(--taberna-caramel); box-shadow: 11px 0 0 -0.5px var(--taberna-blue); content: ""; }
 .section-sub { max-width: 62ch; margin: 12px auto 0; color: var(--taberna-muted); font-size: .98rem; }
+.menu-divider { width: min(62ch, 80%); height: 2px; margin: 14px auto 10px; border: 0; background: var(--taberna-blue); }
+.menu-cover-charge { margin: 0 auto; color: var(--taberna-coffee); font-size: .98rem; font-weight: 700; }
 .section-alt { color: var(--taberna-coffee); background: var(--taberna-sand); border-top: 1px solid var(--taberna-line); }
 .section-alt .section-title { color: var(--taberna-coffee); }
 .section-alt .section-sub { color: var(--taberna-muted); }
@@ -124,9 +126,14 @@ h1, h2, h3 { margin: 0; font-family: var(--heading-font, "Poppins", system-ui, s
 .site-footer { position: relative; overflow: hidden; padding-block: 12px 10px; border-top: 2px solid var(--taberna-gold); color: #ffffff; background: #343a40; }
 .site-footer::before { position: absolute; inset: 6px 14px auto; height: 1px; background: var(--taberna-line); content: ""; }
 .footer-inner { display: grid; justify-items: center; gap: 6px; text-align: center; }
-.footer-brand { display: inline-flex; align-items: center; gap: 9px; color: var(--taberna-coffee); font-family: var(--heading-font, Georgia, serif); font-size: 1.08rem; font-weight: 700; }
+.footer-brand { display: inline-flex; align-items: center; gap: 12px; color: var(--taberna-coffee); font-family: var(--heading-font, Georgia, serif); font-size: 1.08rem; font-weight: 700; }
 .footer-brand > span { display: none; }
-.footer-logo { width: min(54vw, 190px); max-height: 135px; object-fit: contain; }
+.footer-logo { width: clamp(110px, 18vw, 150px); max-height: 95px; object-fit: contain; }
+.footer-instagram { display: inline-flex; max-width: 225px; align-items: center; gap: 8px; padding: 0; border: 0; color: rgba(255,255,255,.88); background: transparent; font-family: var(--body-font, sans-serif); font-size: .78rem; font-weight: 600; line-height: 1.3; text-align: left; text-decoration: none; transition: color .16s ease; }
+.footer-instagram:hover { color: #ffffff; }
+.footer-instagram:focus-visible { outline: 3px solid var(--taberna-gold); outline-offset: 3px; }
+.footer-instagram-icon { width: 22px; height: 22px; flex: 0 0 22px; fill: none; color: #e34d7a; stroke: currentColor; stroke-width: 1.8; }
+.footer-instagram-dot { fill: currentColor; stroke: none; }
 .footer-mark { width: 32px; height: 32px; }
 .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; }
 .footer-links a { color: rgba(255,255,255,.78); font-size: .84rem; text-decoration: none; transition: color .16s ease; }
@@ -187,6 +194,9 @@ h1, h2, h3 { margin: 0; font-family: var(--heading-font, "Poppins", system-ui, s
 }
 @media (max-width: 390px) {
   .container { width: min(100% - 22px, var(--container)); }
+  .footer-brand { gap: 8px; }
+  .footer-logo { width: clamp(88px, 29vw, 110px); }
+  .footer-instagram { max-width: min(225px, calc(100vw - 150px)); font-size: .75rem; }
   .card { grid-template-columns: minmax(92px, 30%) minmax(0, 1fr); gap: 9px; }
   .card-body { padding-top: 1px; }
   .card-name { font-size: .95rem; }

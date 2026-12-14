@@ -49,7 +49,8 @@ window.LOCAL_RESTAURANT_DATA = {
     ],
     "borderRadius": "5px"
   },
-  "menuIntro": "Pratos completos para compartilhar e pratos individuais disponíveis de sexta-feira a domingo e feriados.",
+  "menuIntro": "Refeições completas e pratos individuais de sexta-feira a domingo - 11h as 15h",
+  "menuCoverCharge": "Cobramos Couvert Artistico 12,00",
   "categories": [
     {
       "id": "entradas",
@@ -97,15 +98,6 @@ window.LOCAL_RESTAURANT_DATA = {
     }
   ],
   "menu": [
-    {
-      "id": "casquinho-caranguejo",
-      "sourceNumber": 1,
-      "category": "entradas",
-      "name": "Casquinho de Caranguejo",
-      "description": "Carne de caranguejo cremosa acompanhada de farofinha da casa.",
-      "price": 26.9,
-      "image": ""
-    },
     {
       "id": "bolinhos-artesanais-recheados",
       "sourceNumber": 2,
@@ -198,7 +190,10 @@ window.LOCAL_RESTAURANT_DATA = {
           "price": 26
         }
       ],
-      "image": ""
+      "image": "images/cardapio/entradas/caldinho-regional.jpg",
+      "images": [
+        "images/cardapio/entradas/caldinho-regional.jpg"
+      ]
     },
     {
       "id": "batata-frita-porcao",
@@ -206,7 +201,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "category": "entradas",
       "name": "Batata Frita porção",
       "price": 18,
-      "image": ""
+      "image": "images/cardapio/entradas/batata-frita-porcao.jpg",
+      "images": [
+        "images/cardapio/entradas/batata-frita-porcao.jpg"
+      ]
     },
     {
       "id": "batata-frita-cheddar-bacon",
@@ -226,7 +224,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "category": "entradas",
       "name": "Torresmo à Pururuca",
       "price": 28.9,
-      "image": ""
+      "image": "images/cardapio/entradas/torresmo-pururuca.jpg",
+      "images": [
+        "images/cardapio/entradas/torresmo-pururuca.jpg"
+      ]
     },
     {
       "id": "pao-alho-recheado",
@@ -247,16 +248,23 @@ window.LOCAL_RESTAURANT_DATA = {
           "price": 22
         }
       ],
-      "image": ""
+      "image": "images/cardapio/entradas/pao-alho-recheado.jpg",
+      "images": [
+        "images/cardapio/entradas/pao-alho-recheado.jpg"
+      ]
     },
     {
       "id": "rua-golfinho",
       "sourceNumber": 11,
       "category": "entradas",
-      "name": "Rua Golfinho",
+      "name": "Rua Golfinho e bacon",
       "description": "Queijo coalho grelhado, servido com mel de engenho e bacon.",
       "price": 29.9,
-      "image": ""
+      "image": "images/cardapio/entradas/rua-golfinho.jpg",
+      "images": [
+        "images/cardapio/entradas/rua-golfinho.jpg",
+        "images/cardapio/entradas/rua-golfinho-2.jpg"
+      ]
     },
     {
       "id": "carne-sol-chapa-petisco",
@@ -295,7 +303,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Picanha Grelhada",
       "description": "Picanha preparada na chapa, acompanhada de batatas fritas, farofa, vinagrete e aioli verde.",
       "price": 108.5,
-      "image": ""
+      "image": "images/cardapio/petiscos-carne/picanha-grelhada.jpg",
+      "images": [
+        "images/cardapio/petiscos-carne/picanha-grelhada.jpg"
+      ]
     },
     {
       "id": "picanha-suina-farofa-abacaxi",
@@ -332,8 +343,9 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Asinhas de Frango",
       "description": "Cortes de frango fritos, acompanhados molho sweet chilli.",
       "price": 33.9,
-      "image": "images/cardapio/petiscos-aves/asinhas-de-frango.jpg",
+      "image": "images/cardapio/petiscos-aves/asinhas-de-frango-nova.jpg",
       "images": [
+        "images/cardapio/petiscos-aves/asinhas-de-frango-nova.jpg",
         "images/cardapio/petiscos-aves/asinhas-de-frango.jpg",
         "images/cardapio/petiscos-aves/asinhas-de-frango-2.jpg",
         "images/cardapio/petiscos-aves/asinhas-de-frango-3.jpg",
@@ -360,7 +372,8 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Coxinha da Asa Crocante",
       "description": "Frango frito em pedaços, acompanhados de batatas e molho da casa.",
       "price": 37.9,
-      "image": ""
+      "image": "images/cardapio/petiscos-aves/coxinha-asa-crocante.png",
+      "images": ["images/cardapio/petiscos-aves/coxinha-asa-crocante.png"]
     },
     {
       "id": "coracao-galinha",
@@ -369,7 +382,8 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Coração de Galinha",
       "description": "Coração de galinha marinado acompanhado de farofa e vinagrete.",
       "price": 41.9,
-      "image": ""
+      "image": "images/cardapio/petiscos-aves/coracao-galinha.jpg",
+      "images": ["images/cardapio/petiscos-aves/coracao-galinha.jpg"]
     },
     {
       "id": "camarao-alho-oleo",
@@ -378,7 +392,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Camarão ao Alho e Óleo",
       "description": "Camarões salteados no alho e óleo.",
       "price": 55.9,
-      "image": ""
+      "image": "images/cardapio/petiscos-mar/camarao-alho-oleo.jpg",
+      "images": [
+        "images/cardapio/petiscos-mar/camarao-alho-oleo.jpg"
+      ]
     },
     {
       "id": "camarao-empanado",
@@ -387,7 +404,8 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Camarão Empanado",
       "description": "Camarões crocantes e fritos acompanhado de aioli de coentro.",
       "price": 57.9,
-      "image": ""
+      "image": "images/cardapio/petiscos-mar/camarao-empanado.jpg",
+      "images": ["images/cardapio/petiscos-mar/camarao-empanado.jpg"]
     },
     {
       "id": "camarao-azeite",
@@ -396,7 +414,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Camarão no Azeite",
       "description": "Filés de camarão preparados no azeite e manteiga, alho e tomate cereja, acompanhado de fatias de pão.",
       "price": 58.9,
-      "image": ""
+      "image": "images/cardapio/petiscos-mar/camarao-azeite.jpg",
+      "images": [
+        "images/cardapio/petiscos-mar/camarao-azeite.jpg"
+      ]
     },
     {
       "id": "gurjao-peixe",
@@ -405,7 +426,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Gurjão de Peixe",
       "description": "Tiras de peixe empanadas e fritas, acompanhadas de batatas fritas e molho da casa.",
       "price": 38.9,
-      "image": ""
+      "image": "images/cardapio/petiscos-mar/gurjao-de-peixe.jpg",
+      "images": [
+        "images/cardapio/petiscos-mar/gurjao-de-peixe.jpg"
+      ]
     },
     {
       "id": "caranguejo-natural",
@@ -414,7 +438,8 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Caranguejo ao Natural — 2 unidades",
       "description": "Caranguejos cozidos em água e sal. (Informar quantidade)",
       "price": 19,
-      "image": ""
+      "image": "images/cardapio/petiscos-mar/caranguejo-natural.jpg",
+      "images": ["images/cardapio/petiscos-mar/caranguejo-natural.jpg"]
     },
     {
       "id": "caranguejo-molho-coco",
@@ -422,8 +447,11 @@ window.LOCAL_RESTAURANT_DATA = {
       "category": "petiscos-mar",
       "name": "Caranguejo ao Molho de Coco — 2 unidades",
       "description": "Caranguejos cozidos e servidos em molho cremoso de coco. (Informar quantidade)",
-      "price": 27,
-      "image": ""
+      "price": 8.9,
+      "image": "images/cardapio/petiscos-mar/caranguejo-molho-coco.jpg",
+      "images": [
+        "images/cardapio/petiscos-mar/caranguejo-molho-coco.jpg"
+      ]
     },
     {
       "id": "ensopado-sururu",
@@ -432,7 +460,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Ensopado de Sururu",
       "description": "Sururu ao coco, acompanhado de farofa e limão.",
       "price": 29.9,
-      "image": ""
+      "image": "images/cardapio/petiscos-mar/ensopado-sururu.jpg",
+      "images": [
+        "images/cardapio/petiscos-mar/ensopado-sururu.jpg"
+      ]
     },
     {
       "id": "cioba-inteira-frita-compartilhar",
@@ -441,7 +472,8 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Cioba Inteira Frita",
       "description": "Cioba inteira frita. Acompanha arroz branco, pirão de peixe, batatas fritas e salada verde.",
       "price": 174,
-      "image": ""
+      "image": "images/cardapio/pratos-compartilhar/cioba-inteira-frita.jpg",
+      "images": ["images/cardapio/pratos-compartilhar/cioba-inteira-frita.jpg"]
     },
     {
       "id": "moqueca-mista-compartilhar",
@@ -450,7 +482,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Moqueca Mista",
       "description": "Moqueca de peixe e camarões cozidos em molho de coco e pimentões. Acompanha arroz branco, pirão de peixe e farofa.",
       "price": 159,
-      "image": ""
+      "image": "images/cardapio/pratos-compartilhar/moqueca-mista.jpg",
+      "images": [
+        "images/cardapio/pratos-compartilhar/moqueca-mista.jpg"
+      ]
     },
     {
       "id": "pescada-pernambucana-compartilhar",
@@ -459,7 +494,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Pescada Pernambucana",
       "description": "Filé de pescada amarela ao molho de coco, ovo cozido e legumes, acompanha arroz branco, pirão de peixe e farofa.",
       "price": 153,
-      "image": ""
+      "image": "images/cardapio/pratos-compartilhar/pescada-pernambucana.jpg",
+      "images": [
+        "images/cardapio/pratos-compartilhar/pescada-pernambucana.jpg"
+      ]
     },
     {
       "id": "carne-sol-queijo-coalho-compartilhar",
@@ -484,7 +522,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Maminha na Chapa",
       "description": "Maminha grelhada na chapa. Acompanha arroz branco, feijão macassar e batatas fritas.",
       "price": 135,
-      "image": ""
+      "image": "images/cardapio/pratos-compartilhar/maminha-chapa.jpg",
+      "images": [
+        "images/cardapio/pratos-compartilhar/maminha-chapa.jpg"
+      ]
     },
     {
       "id": "picanha-chapa-compartilhar",
@@ -493,25 +534,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Picanha na Chapa",
       "description": "Picanha grelhada, acompanhada de arroz à grega, feijão macassar, salada de maionese e batatas fritas.",
       "price": 156,
-      "image": ""
-    },
-    {
-      "id": "arrumadinho-carne-sol-compartilhar",
-      "sourceNumber": 7,
-      "category": "pratos-compartilhar",
-      "name": "Arrumadinho de Carne de Sol",
-      "description": "Carne de sol acebolada, servida com feijão verde, farofa, vinagrete, acompanha porção de arroz.",
-      "price": 133,
-      "image": ""
-    },
-    {
-      "id": "frango-parmegiana-compartilhar",
-      "sourceNumber": 8,
-      "category": "pratos-compartilhar",
-      "name": "Frango à Parmegiana",
-      "description": "Filé de frango empanado, coberto com molho de tomate e queijo gratinado. Acompanha linguine ao molho pomodoro e batatas fritas.",
-      "price": 90,
-      "image": ""
+      "image": "images/cardapio/pratos-compartilhar/picanha-chapa.jpg",
+      "images": [
+        "images/cardapio/pratos-compartilhar/picanha-chapa.jpg"
+      ]
     },
     {
       "id": "file-frango-grelhado-compartilhar",
@@ -520,7 +546,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Filé de Frango Grelhado",
       "description": "Filé de frango preparado na chapa, acompanhado de arroz branco, feijão preto, farofa, vinagrete e batatas fritas.",
       "price": 81,
-      "image": ""
+      "image": "images/cardapio/pratos-compartilhar/file-frango-grelhado.jpg",
+      "images": [
+        "images/cardapio/pratos-compartilhar/file-frango-grelhado.jpg"
+      ]
     },
     {
       "id": "rabada-nordestina-compartilhar",
@@ -529,7 +558,8 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Rabada Nordestina",
       "description": "Rabada cozida lentamente em molho especial da casa. Acompanha arroz branco e pirão.",
       "price": 123,
-      "image": ""
+      "image": "images/cardapio/pratos-compartilhar/rabada-nordestina.jpg",
+      "images": ["images/cardapio/pratos-compartilhar/rabada-nordestina.jpg"]
     },
     {
       "id": "costela-suina-barbecue-compartilhar",
@@ -538,7 +568,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Costela Suína ao Barbecue",
       "description": "Costela suína preparada com molho barbecue, acompanhada de arroz à grega e batata frita.",
       "price": 117,
-      "image": ""
+      "image": "images/cardapio/pratos-compartilhar/costela-suina-barbecue.jpg",
+      "images": [
+        "images/cardapio/pratos-compartilhar/costela-suina-barbecue.jpg"
+      ]
     },
     {
       "id": "churrasco-misto-chapa-compartilhar",
@@ -546,7 +579,11 @@ window.LOCAL_RESTAURANT_DATA = {
       "category": "pratos-compartilhar",
       "name": "Churrasco Misto na Chapa",
       "description": "Seleção de picanha, carne de sol, maminha, linguiça mista e frango, servida com arroz, feijão tropeiro, salada de maionese, farofa, vinagrete e batatas fritas.",
-      "price": 204
+      "price": 204,
+      "image": "images/cardapio/pratos-compartilhar/churrasco-misto-chapa.jpg",
+      "images": [
+        "images/cardapio/pratos-compartilhar/churrasco-misto-chapa.jpg"
+      ]
     },
     {
       "id": "salmao-molho-oriental-individual",
@@ -555,16 +592,8 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Salmão ao Molho Oriental",
       "description": "Salmão assado ao forno, finalizado com molho asiático agridoce. Acompanha arroz à grega e batata frita.",
       "price": 78,
-      "image": ""
-    },
-    {
-      "id": "arrumadinho-carne-sol-individual",
-      "sourceNumber": 2,
-      "category": "pratos-individuais",
-      "name": "Arrumadinho de Carne de Sol",
-      "description": "Carne de sol acebolada, servida com feijão macassar, farofa, vinagrete, acompanha porção de arroz.",
-      "price": 63,
-      "image": ""
+      "image": "images/cardapio/pratos-individuais/salmao-molho-oriental.jpg",
+      "images": ["images/cardapio/pratos-individuais/salmao-molho-oriental.jpg"]
     },
     {
       "id": "maminha-chapa-individual",
@@ -573,7 +602,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Maminha na Chapa",
       "description": "Maminha grelhada na chapa. Acompanha arroz branco, feijão macassar e batatas fritas.",
       "price": 66,
-      "image": ""
+      "image": "images/cardapio/pratos-individuais/maminha-chapa.jpg",
+      "images": [
+        "images/cardapio/pratos-individuais/maminha-chapa.jpg"
+      ]
     },
     {
       "id": "frango-parmegiana-individual",
@@ -582,7 +614,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Frango à Parmegiana",
       "description": "Filé de frango empanado, coberto com molho de tomate e queijo gratinado. Acompanha linguine ao molho pomodoro e batatas fritas.",
       "price": 54,
-      "image": ""
+      "image": "images/cardapio/pratos-individuais/frango-parmegiana.jpg",
+      "images": [
+        "images/cardapio/pratos-individuais/frango-parmegiana.jpg"
+      ]
     },
     {
       "id": "file-frango-grelhado-individual",
@@ -591,7 +626,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Filé de Frango Grelhado",
       "description": "Filé de frango preparado na chapa, acompanhado de arroz branco, feijão preto, farofa, vinagrete e batatas fritas.",
       "price": 48,
-      "image": ""
+      "image": "images/cardapio/pratos-individuais/file-frango-grelhado.jpg",
+      "images": [
+        "images/cardapio/pratos-individuais/file-frango-grelhado.jpg"
+      ]
     },
     {
       "id": "arroz-branco",
@@ -599,7 +637,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "category": "porcoes-extras",
       "name": "Arroz branco",
       "price": 12,
-      "image": ""
+      "image": "images/cardapio/porcoes-extras/arroz-branco.jpg",
+      "images": [
+        "images/cardapio/porcoes-extras/arroz-branco.jpg"
+      ]
     },
     {
       "id": "arroz-grega",
@@ -615,7 +656,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "category": "porcoes-extras",
       "name": "Feijão preto",
       "price": 17,
-      "image": ""
+      "image": "images/cardapio/porcoes-extras/feijao-preto.jpg",
+      "images": [
+        "images/cardapio/porcoes-extras/feijao-preto.jpg"
+      ]
     },
     {
       "id": "feijao-macassar",
@@ -623,7 +667,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "category": "porcoes-extras",
       "name": "Feijão macassar",
       "price": 17,
-      "image": ""
+      "image": "images/cardapio/porcoes-extras/feijao-macassar.jpg",
+      "images": [
+        "images/cardapio/porcoes-extras/feijao-macassar.jpg"
+      ]
     },
     {
       "id": "pirao",
@@ -631,7 +678,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "category": "porcoes-extras",
       "name": "Pirão",
       "price": 13,
-      "image": ""
+      "image": "images/cardapio/porcoes-extras/pirao.jpg",
+      "images": [
+        "images/cardapio/porcoes-extras/pirao.jpg"
+      ]
     },
     {
       "id": "macarrao-alho-oleo",
@@ -647,7 +697,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "category": "porcoes-extras",
       "name": "Macarrão ao molho de tomate",
       "price": 14,
-      "image": ""
+      "image": "images/cardapio/porcoes-extras/macarrao-molho-tomate.jpg",
+      "images": [
+        "images/cardapio/porcoes-extras/macarrao-molho-tomate.jpg"
+      ]
     },
     {
       "id": "macaxeira-frita-extra",
@@ -655,7 +708,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "category": "porcoes-extras",
       "name": "Macaxeira frita",
       "price": 15,
-      "image": ""
+      "image": "images/cardapio/porcoes-extras/macaxeira-frita.jpg",
+      "images": [
+        "images/cardapio/porcoes-extras/macaxeira-frita.jpg"
+      ]
     },
     {
       "id": "franguito-crocante",
@@ -664,7 +720,8 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Franguito Crocante",
       "description": "Tiras de frango empanadas e fritas, acompanhadas de arroz ou massa e batata sorridente.",
       "price": 30,
-      "image": ""
+      "image": "images/cardapio/pratos-kids/franguito-crocante.jpg",
+      "images": ["images/cardapio/pratos-kids/franguito-crocante.jpg"]
     },
     {
       "id": "carninha-grelhada",
@@ -673,7 +730,8 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Carninha na Grelhada",
       "description": "Cubos de maminha, servida com arroz ou massa e batata sorridente.",
       "price": 36,
-      "image": ""
+      "image": "images/cardapio/pratos-kids/carninha-grelhada.jpg",
+      "images": ["images/cardapio/pratos-kids/carninha-grelhada.jpg"]
     },
     {
       "id": "isquinha-mar",
@@ -682,7 +740,8 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Isquinha do Mar",
       "description": "Isca de peixe empanado, arroz ou massa e batata sorriso.",
       "price": 35,
-      "image": ""
+      "image": "images/cardapio/pratos-kids/isquinha-mar.jpg",
+      "images": ["images/cardapio/pratos-kids/isquinha-mar.jpg"]
     },
     {
       "id": "mini-hamburguer",
@@ -691,7 +750,8 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Mini Hambúrguer",
       "description": "Dupla de mini hambúrgueres, queijo, salada e batatas fritas",
       "price": 39,
-      "image": ""
+      "image": "images/cardapio/pratos-kids/mini-hamburguer.jpg",
+      "images": ["images/cardapio/pratos-kids/mini-hamburguer.jpg"]
     },
     {
       "id": "salada-caesar-frango-carne",
@@ -709,7 +769,10 @@ window.LOCAL_RESTAURANT_DATA = {
           "price": 33
         }
       ],
-      "image": ""
+      "image": "images/cardapio/saladas/salada-caesar-frango-carne.jpg",
+      "images": [
+        "images/cardapio/saladas/salada-caesar-frango-carne.jpg"
+      ]
     },
     {
       "id": "salada-oriental",
@@ -718,7 +781,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Salada Oriental",
       "description": "Mix de folhas, camarões salteados, tomate-cereja, kani, sunomono de pepino, gergelim e molho oriental (teriyaki da casa).",
       "price": 39,
-      "image": ""
+      "image": "images/cardapio/saladas/salada-oriental.jpg",
+      "images": [
+        "images/cardapio/saladas/salada-oriental.jpg"
+      ]
     },
     {
       "id": "cartola-tradicional",
@@ -727,7 +793,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Cartola Tradicional",
       "description": "Fatias de banana, queijo manteiga grelhados, finalizados com canela e açúcar",
       "price": 30,
-      "image": ""
+      "image": "images/cardapio/sobremesas/cartola-tradicional.jpg",
+      "images": [
+        "images/cardapio/sobremesas/cartola-tradicional.jpg"
+      ]
     },
     {
       "id": "cartola-taberna",
@@ -745,7 +814,10 @@ window.LOCAL_RESTAURANT_DATA = {
           "price": 36
         }
       ],
-      "image": ""
+      "image": "images/cardapio/sobremesas/cartola-taberna.jpg",
+      "images": [
+        "images/cardapio/sobremesas/cartola-taberna.jpg"
+      ]
     },
     {
       "id": "mousse-maracuja-limao",
@@ -763,7 +835,10 @@ window.LOCAL_RESTAURANT_DATA = {
           "price": 15
         }
       ],
-      "image": ""
+      "image": "images/cardapio/sobremesas/mousse-maracuja-limao.jpg",
+      "images": [
+        "images/cardapio/sobremesas/mousse-maracuja-limao.jpg"
+      ]
     },
     {
       "id": "pudim-leite",
@@ -772,7 +847,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "name": "Pudim de Leite",
       "description": "Porção individual do tradicional pudim de leite com calda de caramelo",
       "price": 18,
-      "image": ""
+      "image": "images/cardapio/sobremesas/pudim-leite.jpg",
+      "images": [
+        "images/cardapio/sobremesas/pudim-leite.jpg"
+      ]
     },
     {
       "id": "cerveja-600ml",
@@ -795,6 +873,10 @@ window.LOCAL_RESTAURANT_DATA = {
           "name": "Budweiser",
           "price": 15
         }
+      ],
+      "image": "images/cardapio/bebidas/cerveja-600ml.jpg",
+      "images": [
+        "images/cardapio/bebidas/cerveja-600ml.jpg"
       ]
     },
     {
@@ -818,6 +900,10 @@ window.LOCAL_RESTAURANT_DATA = {
           "name": "Stella",
           "price": 9
         }
+      ],
+      "image": "images/cardapio/bebidas/long-neck-330ml.jpg",
+      "images": [
+        "images/cardapio/bebidas/long-neck-330ml.jpg"
       ]
     },
     {
@@ -833,6 +919,10 @@ window.LOCAL_RESTAURANT_DATA = {
           "name": "Bananinha",
           "price": 10
         }
+      ],
+      "image": "images/cardapio/bebidas/cachaca-dose.jpg",
+      "images": [
+        "images/cardapio/bebidas/cachaca-dose.jpg"
       ]
     },
     {
@@ -896,6 +986,10 @@ window.LOCAL_RESTAURANT_DATA = {
           "name": "Garrafa",
           "price": 240
         }
+      ],
+      "image": "images/cardapio/bebidas/whisky-old-parr.jpg",
+      "images": [
+        "images/cardapio/bebidas/whisky-old-parr.jpg"
       ]
     },
     {
@@ -911,6 +1005,10 @@ window.LOCAL_RESTAURANT_DATA = {
           "name": "Garrafa",
           "price": 170
         }
+      ],
+      "image": "images/cardapio/bebidas/whisky-johnnie-walker-red.jpg",
+      "images": [
+        "images/cardapio/bebidas/whisky-johnnie-walker-red.jpg"
       ]
     },
     {
@@ -926,6 +1024,10 @@ window.LOCAL_RESTAURANT_DATA = {
           "name": "Garrafa",
           "price": 140
         }
+      ],
+      "image": "images/cardapio/bebidas/whisky-white-rose.jpg",
+      "images": [
+        "images/cardapio/bebidas/whisky-white-rose.jpg"
       ]
     },
     {
@@ -941,6 +1043,10 @@ window.LOCAL_RESTAURANT_DATA = {
           "name": "Garrafa",
           "price": 280
         }
+      ],
+      "image": "images/cardapio/bebidas/whisky-johnnie-walker-black.jpg",
+      "images": [
+        "images/cardapio/bebidas/whisky-johnnie-walker-black.jpg"
       ]
     },
     {
@@ -965,6 +1071,163 @@ window.LOCAL_RESTAURANT_DATA = {
       "badge": "Mocktail · sem álcool",
       "dietary": [
         "Sem álcool"
+      ]
+    },
+    {
+      "id": "coca-cola",
+      "category": "bebidas",
+      "name": "COCA COLA",
+      "price": 7.90,
+      "image": "images/cardapio/bebidas/coca-cola.jpg",
+      "images": ["images/cardapio/bebidas/coca-cola.jpg"]
+    },
+    {
+      "id": "coca-cola-zero",
+      "category": "bebidas",
+      "name": "COCA COLA ZERO",
+      "price": 8.90,
+      "image": "images/cardapio/bebidas/coca-cola-zero.jpg",
+      "images": ["images/cardapio/bebidas/coca-cola-zero.jpg"]
+    },
+    {
+      "id": "agua-sem-gas",
+      "category": "bebidas",
+      "name": "ÁGUA SEM GÁS",
+      "price": 5.90,
+      "image": "images/cardapio/bebidas/agua-sem-gas.jpg",
+      "images": ["images/cardapio/bebidas/agua-sem-gas.jpg"]
+    },
+    {
+      "id": "agua-com-gas",
+      "category": "bebidas",
+      "name": "ÁGUA COM GÁS",
+      "price": 6.90
+    },
+    {
+      "id": "sucos-polpa",
+      "category": "bebidas",
+      "name": "Sucos Polpa",
+      "variations": [
+        {
+          "name": "Cajá 300 ml",
+          "price": 7.90
+        },
+        {
+          "name": "Acerola 300 ml",
+          "price": 7.00
+        },
+        {
+          "name": "Graviola 300 ml",
+          "price": 10.90
+        },
+        {
+          "name": "Jarra - Graviola",
+          "price": 16.90
+        },
+        {
+          "name": "Jarra - Cajá",
+          "price": 15.90
+        },
+        {
+          "name": "Jarra - Acerola",
+          "price": 15.90
+        }
+      ],
+      "image": "images/cardapio/bebidas/sucos-polpa.jpg",
+      "images": [
+        "images/cardapio/bebidas/sucos-polpa.jpg"
+      ]
+    },
+    {
+      "id": "limoneto",
+      "category": "bebidas",
+      "name": "LIMONETO",
+      "price": 7.98
+    },
+    {
+      "id": "h2o",
+      "category": "bebidas",
+      "name": "H2O",
+      "price": 8.00,
+      "image": "images/cardapio/bebidas/h2o.jpg",
+      "images": ["images/cardapio/bebidas/h2o.jpg"]
+    },
+    {
+      "id": "agua-tonica",
+      "category": "bebidas",
+      "name": "ÁGUA TÔNICA",
+      "image": "images/cardapio/bebidas/agua-tonica.jpg",
+      "images": ["images/cardapio/bebidas/agua-tonica.jpg"]
+    },
+    {
+      "id": "agua-tonica-lata",
+      "category": "bebidas",
+      "name": "ÁGUA TÔNICA LATA",
+      "price": 6.00,
+      "image": "images/cardapio/bebidas/agua-tonica-lata.jpg",
+      "images": ["images/cardapio/bebidas/agua-tonica-lata.jpg"]
+    },
+    {
+      "id": "redbull-250ml",
+      "category": "bebidas",
+      "name": "REDBULL 250ML",
+      "price": 17.96,
+      "image": "images/cardapio/bebidas/redbull-250ml.jpg",
+      "images": ["images/cardapio/bebidas/redbull-250ml.jpg"]
+    },
+    {
+      "id": "agua-coco-500ml",
+      "category": "bebidas",
+      "name": "ÁGUA DE COCO 500ML",
+      "price": 12.90,
+      "image": "images/cardapio/bebidas/agua-coco-500ml.jpg",
+      "images": ["images/cardapio/bebidas/agua-coco-500ml.jpg"]
+    },
+    {
+      "id": "guarana-antartica-350ml",
+      "category": "bebidas",
+      "name": "GUARANÁ ANTARTICA 350ML",
+      "price": 6.90,
+      "image": "images/cardapio/bebidas/guarana-antartica-350ml.jpg",
+      "images": ["images/cardapio/bebidas/guarana-antartica-350ml.jpg"]
+    },
+    {
+      "id": "guarana-antartica-zero-350ml",
+      "category": "bebidas",
+      "name": "GUARANA ANTARTICA ZERO 350ML",
+      "price": 8.90,
+      "image": "images/cardapio/bebidas/guarana-antartica-zero-350ml.jpg",
+      "images": ["images/cardapio/bebidas/guarana-antartica-zero-350ml.jpg"]
+    },
+    {
+      "id": "skol-beats-lata",
+      "category": "bebidas",
+      "name": "SKOL BEATS LATA",
+      "image": "images/cardapio/bebidas/skol-beats-lata.jpg",
+      "images": ["images/cardapio/bebidas/skol-beats-lata.jpg"]
+    },
+    {
+      "id": "espetinhos",
+      "category": "pratos-compartilhar",
+      "name": "ESPETINHOS",
+      "image": "images/cardapio/pratos-compartilhar/espetinhos.jpg",
+      "images": [
+        "images/cardapio/pratos-compartilhar/espetinhos.jpg"
+      ]
+    },
+    {
+      "id": "campari-dose",
+      "category": "bebidas",
+      "name": "Campari",
+      "variations": [
+        {
+          "name": "Dose",
+          "price": 10
+        }
+      ],
+      "image": "images/cardapio/bebidas/campari-dose.jpg",
+      "images": [
+        "images/cardapio/bebidas/campari-dose.jpg"
       ]
     }
   ],

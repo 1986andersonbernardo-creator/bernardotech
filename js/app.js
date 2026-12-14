@@ -1,6 +1,6 @@
 /* =========================================================
    Restaurant Menu Template - app.js
-   Loads data/restaurant.json and renders the whole page.
+   Loads the Firestore catalog with local fallbacks and a JSON fallback.
    Nothing restaurant-specific should ever be added here.
    ========================================================= */
 
@@ -19,6 +19,184 @@
   /* ---------- tiny helpers ---------- */
   var $ = function (id) { return document.getElementById(id); };
   var has = function (v) { return v !== undefined && v !== null && String(v).trim() !== ""; };
+  function itemPhotos(item) {
+    var photos = Array.isArray(item.images) ? item.images.filter(has) : [];
+    if (!photos.length && has(item.image)) photos = [item.image];
+    return photos;
+  }
+  function mergeLocalFallbacks(catalog, localCatalog) {
+    if (!catalog || !Array.isArray(catalog.menu) || !localCatalog || !Array.isArray(localCatalog.menu)) {
+      return catalog;
+    }
+
+    var removedMenuNames = new Set(["arrumadinho de carne de sol"]);
+    var removedMenuIds = new Set([
+      "arrumadinho-carne-sol-compartilhar",
+      "arrumadinho-carne-sol-individual",
+      "casquinho-caranguejo"
+    ]);
+
+    catalog = Object.assign({}, catalog, {
+      menu: catalog.menu.filter(function (item) {
+        return !removedMenuIds.has(item.id) &&
+          !removedMenuNames.has(normalizeMenuName(item.name));
+      })
+    });
+    localCatalog = Object.assign({}, localCatalog, {
+      menu: localCatalog.menu.filter(function (item) {
+        return !removedMenuIds.has(item.id) &&
+          !removedMenuNames.has(normalizeMenuName(item.name));
+      })
+    });
+
+    var repositionedFoodIds = new Set([
+      "picanha-grelhada-petisco",
+      "caranguejo-natural",
+      "ensopado-sururu",
+      "rabada-nordestina-compartilhar"
+    ]);
+    function normalizeMenuName(value) {
+      return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    }
+    var localPhotosById = new Map();
+    var localItemsById = new Map();
+    var localItemsByName = new Map();
+    var attachedPhotoOverridesById = new Map([
+      ["cioba-inteira-frita-compartilhar", "images/cardapio/pratos-compartilhar/cioba-inteira-frita.jpg"],
+      ["caranguejo-natural", "images/cardapio/petiscos-mar/caranguejo-natural.jpg"],
+      ["caranguejo-agua-e-sal", "images/cardapio/petiscos-mar/caranguejo-agua-e-sal.jpg"],
+      ["camarao-empanado", "images/cardapio/petiscos-mar/camarao-empanado.jpg"],
+      ["coracao-galinha", "images/cardapio/petiscos-aves/coracao-galinha.jpg"],
+      ["coxinha-asa-crocante", "images/cardapio/petiscos-aves/coxinha-asa-crocante.png"],
+      ["mini-hamburguer", "images/cardapio/pratos-kids/mini-hamburguer.jpg"],
+      ["h2o", "images/cardapio/bebidas/h2o.jpg"],
+      ["redbull-250ml", "images/cardapio/bebidas/redbull-250ml.jpg"],
+      ["suco-polpa-acerola-300ml", "images/cardapio/bebidas/sucos-polpa.jpg"],
+      ["sucos-polpa", "images/cardapio/bebidas/sucos-polpa.jpg"],
+      ["skol-beats-lata", "images/cardapio/bebidas/skol-beats-lata.jpg"],
+      ["agua-tonica-lata", "images/cardapio/bebidas/agua-tonica-lata.jpg"],
+      ["agua-sem-gas", "images/cardapio/bebidas/agua-sem-gas.jpg"],
+      ["coca-cola-zero", "images/cardapio/bebidas/coca-cola-zero.jpg"],
+      ["campari-dose", "images/cardapio/bebidas/campari-dose.jpg"],
+      ["campari", "images/cardapio/bebidas/campari-dose.jpg"],
+      ["agua-coco-500ml", "images/cardapio/bebidas/agua-coco-500ml.jpg"],
+      ["agua-de-coco-500ml", "images/cardapio/bebidas/agua-coco-500ml.jpg"],
+      ["coca-cola", "images/cardapio/bebidas/coca-cola.jpg"],
+      ["smirnoff-ice-long", "images/cardapio/bebidas/smirnoff-ice-long.jpg"],
+      ["isquinha-mar", "images/cardapio/pratos-kids/isquinha-mar.jpg"],
+      ["carninha-grelhada", "images/cardapio/pratos-kids/carninha-grelhada.jpg"],
+      ["franguito-crocante", "images/cardapio/pratos-kids/franguito-crocante.jpg"],
+      ["salmao-molho-oriental-individual", "images/cardapio/pratos-individuais/salmao-molho-oriental.jpg"],
+      ["rabada-nordestina-compartilhar", "images/cardapio/pratos-compartilhar/rabada-nordestina.jpg"]
+    ]);
+    var attachedPhotoOverridesByName = new Map([
+      ["salmao ao molho oriental", "images/cardapio/pratos-individuais/salmao-molho-oriental.jpg"],
+      ["agua de coco 500ml", "images/cardapio/bebidas/agua-coco-500ml.jpg"],
+      ["campari", "images/cardapio/bebidas/campari-dose.jpg"],
+      ["gin tanqueray", "images/cardapio/bebidas/gin-tanqueray.jpg"],
+      ["caranguejo agua e sal", "images/cardapio/petiscos-mar/caranguejo-agua-e-sal.jpg"]
+    ]);
+    var attachedTitleOverridesById = new Map([
+      ["rua-golfinho", "Rua Golfinho e bacon"]
+    ]);
+    localCatalog.menu.forEach(function (item) {
+      if (!item || !has(item.id)) return;
+      localItemsById.set(item.id, item);
+      localItemsByName.set(normalizeMenuName(item.name), item);
+      var photos = itemPhotos(item);
+      if (photos.length) localPhotosById.set(item.id, photos);
+    });
+
+    var hasDedicatedCrabTarget = catalog.menu.some(function (item) {
+      return item.id === "caranguejo-agua-e-sal" ||
+        normalizeMenuName(item.name) === "caranguejo agua e sal";
+    });
+
+    function findLocalItem(item) {
+      var remoteName = normalizeMenuName(item.name);
+      var isWaterSaltCrab = item.id === "caranguejo-agua-e-sal" ||
+        (remoteName.indexOf("caranguejo") !== -1 && remoteName.indexOf("agua e sal") !== -1);
+      var localItem = localItemsById.get(item.id) || localItemsByName.get(remoteName);
+      if (localItem && localItem.id === "caranguejo-natural" &&
+          hasDedicatedCrabTarget && !isWaterSaltCrab) return null;
+      if (!localItem && isWaterSaltCrab) {
+        localItem = localItemsById.get("caranguejo-natural");
+      }
+      return localItem;
+    }
+
+    function findRemoteIndex(items, localItem) {
+      var index = items.findIndex(function (item) { return item.id === localItem.id; });
+      if (index >= 0) return index;
+      var localName = normalizeMenuName(localItem.name);
+      return items.findIndex(function (item) { return normalizeMenuName(item.name) === localName; });
+    }
+
+    var remoteTargetIds = new Map();
+    var mergedMenu = catalog.menu.map(function (item) {
+      var localItem = findLocalItem(item);
+      var mergedItem = item;
+      if (localItem && repositionedFoodIds.has(localItem.id)) {
+        remoteTargetIds.set(localItem.id, item.id);
+      }
+      if (localItem && repositionedFoodIds.has(localItem.id) && has(localItem.category)) {
+        mergedItem = Object.assign({}, mergedItem, { category: localItem.category });
+      }
+      var titleOverride = attachedTitleOverridesById.get(item.id);
+      if (titleOverride) {
+        mergedItem = Object.assign({}, mergedItem, { name: titleOverride });
+      }
+      var attachedPhoto = attachedPhotoOverridesById.get(item.id);
+      if (!attachedPhoto) {
+        attachedPhoto = attachedPhotoOverridesByName.get(normalizeMenuName(item.name));
+      }
+      if (attachedPhoto) {
+        return Object.assign({}, mergedItem, { image: attachedPhoto, images: [attachedPhoto] });
+      }
+      if (itemPhotos(item).length) return mergedItem;
+      var photos = localPhotosById.get(item.id) || (localItem && localPhotosById.get(localItem.id));
+      return photos ? Object.assign({}, mergedItem, { image: photos[0], images: photos }) : mergedItem;
+    });
+
+    localCatalog.menu.forEach(function (localItem) {
+      if (!repositionedFoodIds.has(localItem.id) || remoteTargetIds.has(localItem.id)) return;
+      mergedMenu.push(localItem);
+      remoteTargetIds.set(localItem.id, localItem.id);
+    });
+
+    localCatalog.menu.forEach(function (localItem, localIndex) {
+      if (!repositionedFoodIds.has(localItem.id)) return;
+      var remoteId = remoteTargetIds.get(localItem.id);
+      if (!remoteId) return;
+      var currentIndex = mergedMenu.findIndex(function (item) { return item.id === remoteId; });
+      if (currentIndex < 0) return;
+      var movedItem = mergedMenu.splice(currentIndex, 1)[0];
+      var insertionIndex = -1;
+
+      for (var nextIndex = localIndex + 1; nextIndex < localCatalog.menu.length; nextIndex++) {
+        insertionIndex = findRemoteIndex(mergedMenu, localCatalog.menu[nextIndex]);
+        if (insertionIndex >= 0) break;
+      }
+      if (insertionIndex < 0) {
+        for (var previousIndex = localIndex - 1; previousIndex >= 0; previousIndex--) {
+          insertionIndex = findRemoteIndex(mergedMenu, localCatalog.menu[previousIndex]);
+          if (insertionIndex >= 0) {
+            insertionIndex++;
+            break;
+          }
+        }
+      }
+      if (insertionIndex < 0) insertionIndex = Math.min(currentIndex, mergedMenu.length);
+      mergedMenu.splice(insertionIndex, 0, movedItem);
+    });
+
+    return Object.assign({}, catalog, {
+      menuIntro: has(catalog.menuIntro) ? catalog.menuIntro : localCatalog.menuIntro,
+      menuCoverCharge: has(catalog.menuCoverCharge) ? catalog.menuCoverCharge : localCatalog.menuCoverCharge,
+      menu: mergedMenu
+    });
+  }
   var esc = function (v) {
     return String(v).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -61,7 +239,10 @@
         if (!snapshot.exists() || !snapshot.data().catalog) {
           throw new Error("Firebase menu catalog has not been initialized.");
         }
-        return snapshot.data().catalog;
+        var catalog = snapshot.data().catalog;
+        return localData().then(function (localCatalog) {
+          return mergeLocalFallbacks(catalog, localCatalog);
+        });
       }).catch(function (error) {
         watchCatalogUpdates(firebase, reference, null);
         throw error;
@@ -311,8 +492,7 @@
     var unavailable = item.available === false;
     var html = '<article class="card' + (unavailable ? " is-unavailable" : "") + '">';
 
-    var photos = Array.isArray(item.images) ? item.images.filter(has) : [];
-    if (!photos.length && has(item.image)) photos = [item.image];
+    var photos = itemPhotos(item);
     if (photos.length) {
       html += '<div class="card-media' + (photos.length > 1 ? " is-gallery" : "") + '"' +
         (photos.length > 1 ? ' role="group" aria-label="Fotos de ' + esc(item.name || "") + '" tabindex="0"' : "") + ">";
@@ -331,9 +511,9 @@
       html += '<span class="card-badge is-floating">' + esc(item.badge) + "</span>";
     }
     var priceHtml = "";
-    var variations = Array.isArray(item.variations) ? item.variations.filter(function (variation) {
+    var variations = item.id === "rua-golfinho" ? [] : (Array.isArray(item.variations) ? item.variations.filter(function (variation) {
       return has(variation.name) && has(variation.price);
-    }) : [];
+    }) : []);
     if (variations.length) {
       priceHtml = '<span class="card-price card-price-options">' +
         variations.map(function (variation) {
@@ -460,6 +640,8 @@
     if (has(labels.menuCategories)) $("categoryChips").setAttribute("aria-label", labels.menuCategories);
     if (has(labels.noResults)) $("emptyState").textContent = labels.noResults;
     setText($("menuIntro"), data.menuIntro);
+    setText($("menuCoverCharge"), data.menuCoverCharge);
+    $("menuDivider").hidden = !has(data.menuCoverCharge);
 
     // Footer links - only rendered when the value exists
     var links = [];

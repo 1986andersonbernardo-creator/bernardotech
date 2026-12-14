@@ -7,6 +7,14 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/menu_admins/$(request.auth.uid)).data.enabled == true;
     }
 
+    function noActiveImageCleanupLock() {
+      let locks = resource.data.get('imageCleanupLocks', []);
+      return locks.size() == 0
+        || (locks.size() == 1
+          && locks[0].lockedAt is timestamp
+          && locks[0].lockedAt < request.time - duration.value(30, 'm'));
+    }
+
     match /menu_admins/{uid} {
       // A signed-in user can check only their own admin flag.
       allow get: if request.auth != null && request.auth.uid == uid;
@@ -16,11 +24,19 @@ service cloud.firestore {
     match /menu_catalog/{documentId} {
       allow get: if documentId == 'main';
       allow list: if false;
-      allow create, update: if documentId == 'main'
+      allow create: if documentId == 'main'
         && isMenuAdmin()
-        && request.resource.data.keys().hasOnly(['catalog', 'updatedAt'])
         && request.resource.data.catalog is map
-        && request.resource.data.updatedAt is timestamp;
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.keys().hasOnly(['catalog', 'updatedAt']);
+      allow update: if documentId == 'main'
+        && isMenuAdmin()
+        && request.resource.data.catalog is map
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.keys().hasOnly(['catalog', 'updatedAt', 'imageCleanupLocks'])
+        && request.resource.data.get('imageCleanupLocks', [])
+          == resource.data.get('imageCleanupLocks', [])
+        && noActiveImageCleanupLock();
       allow delete: if false;
     }
 
