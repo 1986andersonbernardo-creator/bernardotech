@@ -15,7 +15,7 @@ class AuthenticationError extends Error {
 }
 
 function firebaseServices() {
-  const rawAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+ const rawAccount = process.env.FIREBASE_ADMIN_JSON || process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (!rawAccount) {
     throw new AuthenticationError("A autenticação do servidor não está configurada.", 503);
   }
