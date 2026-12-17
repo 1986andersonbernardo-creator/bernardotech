@@ -232,8 +232,10 @@ function createImageAssetsHandler(dependencies = {}) {
       if (status >= 500) {
         console.error("Image asset API request failed.", {
           method: request.method,
-          error: error.name || "Error",
-          code: error.code || "unknown"
+          errorName: error.name || "Error",
+          errorCode: error.code || "unknown",
+          errorStatus: error.status || "unknown",
+          errorStage: error.stage || "unknown"
         });
       }
       const message = status === 500
