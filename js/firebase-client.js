@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { doc, getDoc, getFirestore, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { doc, getDoc, getFirestore, onSnapshot, runTransaction, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const config = window.TABERNA_FIREBASE || {};
 export const isConfigured = Boolean(config.apiKey && config.authDomain && config.projectId && config.appId);

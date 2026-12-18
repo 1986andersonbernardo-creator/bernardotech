@@ -15,30 +15,56 @@ class AuthenticationError extends Error {
 }
 
 function firebaseServices() {
-  const rawAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  // Priorizar variável curta FIREBASE_ADMIN_JSON, preservar compatibilidade com FIREBASE_SERVICE_ACCOUNT_JSON
+  let rawAccount = process.env.FIREBASE_ADMIN_JSON || process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (!rawAccount) {
+    console.error("Firebase auth diagnostic.", {
+      stage: "missing_environment_variable",
+    });
     throw new AuthenticationError("A autenticação do servidor não está configurada.", 503);
   }
 
   let serviceAccount;
   try {
     serviceAccount = JSON.parse(rawAccount);
-  } catch {
+  } catch (parseError) {
+    console.error("Firebase auth diagnostic.", {
+      stage: "json_parse_error",
+      errorName: parseError.name || "Error",
+      errorCode: parseError.code || "unknown",
+      errorStatus: 503
+    });
     throw new AuthenticationError("A credencial do servidor Firebase é inválida.", 503);
   }
   if (!serviceAccount.project_id || !serviceAccount.client_email || !serviceAccount.private_key) {
+    const missing = [];
+    if (!serviceAccount.project_id) missing.push("project_id");
+    if (!serviceAccount.client_email) missing.push("client_email");
+    if (!serviceAccount.private_key) missing.push("private_key");
+    console.error("Firebase auth diagnostic.", {
+      stage: "missing_fields",
+      missingFields: missing,
+      errorName: "AuthenticationError",
+      errorStatus: 503
+    });
     throw new AuthenticationError("A credencial do servidor Firebase é inválida.", 503);
   }
 
   const appName = "taberna-imagekit-api";
   let app = getApps().find((candidate) => candidate.name === appName);
-  if (!app) {
+   if (!app) {
     try {
       app = initializeApp({
         credential: cert(serviceAccount),
         projectId: serviceAccount.project_id
       }, appName);
     } catch (error) {
+      console.error("Firebase auth diagnostic.", {
+        stage: "firebase_init_error",
+        errorName: error.name || "Error",
+        errorCode: error.code || "unknown",
+        errorStatus: 503
+      });
       console.error("Could not initialize Firebase Admin.", {
         code: error.code || "unknown",
         name: error.name || "Error"
@@ -64,6 +90,22 @@ async function requireMenuAdmin(request, getServices = firebaseServices) {
   try {
     decodedToken = await services.auth.verifyIdToken(match[1], true);
   } catch (error) {
+    // Instrumentação: registrar erro verifyIdToken com status consistente
+    const isAuthError = new Set([
+      "auth/argument-error",
+      "auth/id-token-expired",
+      "auth/id-token-revoked",
+      "auth/invalid-id-token",
+      "auth/user-disabled",
+      "auth/user-not-found"
+    ]).has(error.code);
+    const errorStatus = isAuthError ? 401 : 503;
+    console.error("Firebase auth diagnostic.", {
+      stage: "verify_id_token_error",
+      errorName: error.name || "Error",
+      errorCode: error.code || "unknown",
+      errorStatus: errorStatus
+    });
     const invalidTokenCodes = new Set([
       "auth/argument-error",
       "auth/id-token-expired",
@@ -86,6 +128,12 @@ async function requireMenuAdmin(request, getServices = firebaseServices) {
   try {
     membership = await services.db.doc("menu_admins/" + decodedToken.uid).get();
   } catch (error) {
+    console.error("Firebase auth diagnostic.", {
+      stage: "firestore_membership_error",
+      errorName: error.name || "Error",
+      errorCode: error.code || "unknown",
+      errorStatus: 503
+    });
     console.error("Could not verify the menu administrator membership.", {
       code: error.code || "unknown",
       name: error.name || "Error"

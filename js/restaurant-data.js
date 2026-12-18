@@ -648,7 +648,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "category": "porcoes-extras",
       "name": "Arroz à grega",
       "price": 15,
-      "image": ""
+      "image": "images/cardapio/porcoes-extras/arroz-grega.jpg",
+      "images": [
+        "images/cardapio/porcoes-extras/arroz-grega.jpg"
+      ]
     },
     {
       "id": "feijao-preto",
@@ -689,7 +692,10 @@ window.LOCAL_RESTAURANT_DATA = {
       "category": "porcoes-extras",
       "name": "Macarrão ao alho e óleo",
       "price": 13,
-      "image": ""
+      "image": "images/cardapio/porcoes-extras/macarrao-alho-oleo.jpg",
+      "images": [
+        "images/cardapio/porcoes-extras/macarrao-alho-oleo.jpg"
+      ]
     },
     {
       "id": "macarrao-molho-tomate",
