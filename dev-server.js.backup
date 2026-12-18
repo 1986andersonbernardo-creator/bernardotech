@@ -1,0 +1,306 @@
+"use strict";
+
+// BACKUP CREATED BEFORE MODIFICATION
+// dev-server.js.backup created manually if needed
+
+const fs = require("node:fs");
+const http = require("node:http");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const ROOT_DIR = __dirname;
+const FORBIDDEN_PROJECT_ID = "achei-54b4c";
+const FORBIDDEN_API_KEY = "AIzaSyD5MoZGUE2mtQ0siHURSbom5JdbDCOQZv4";
+
+const MIME_TYPES = {
+  ".css": "text/css; charset=utf-8",
+  ".html": "text/html; charset=utf-8",
+  ".ico": "image/x-icon",
+  ".jpeg": "image/jpeg",
+  ".jpg": "image/jpeg",
+  ".js": "application/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".webp": "image/webp"
+};
+
+function loadEnvLocal(filePath) {
+  if (!fs.existsSync(filePath)) return;
+  const content = fs.readFileSync(filePath, "utf8");
+  for (const rawLine of content.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    const eqIndex = line.indexOf("=");
+    if (eqIndex <= 0) continue;
+    const key = line.slice(0, eqIndex).trim();
+    let value = line.slice(eqIndex + 1).trim();
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1);
+    }
+    if (!(key in process.env) || process.env[key] === "") {
+      process.env[key] = value;
+    }
+  }
+}
+
+function assertNotProductionValues(label, value) {
+  const text = String(value || "");
+  if (
+    text.toLowerCase().includes(FORBIDDEN_PROJECT_ID) ||
+    text.includes(FORBIDDEN_API_KEY)
+  ) {
+    throw new Error(
+      `BLOQUEIO DE ISOLAMENTO: ${label} referencia o projeto ou credencial de producao.`
+    );
+  }
+}
+
+function inspectServiceAccountObject(label, parsed, expectedProjectId) {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error(`BLOQUEIO DE ISOLAMENTO: ${label} nao contem um objeto JSON valido.`);
+  }
+  assertNotProductionValues(label, JSON.stringify(parsed));
+  if (parsed.project_id === FORBIDDEN_PROJECT_ID) {
+    throw new Error(`BLOQUEIO DE ISOLAMENTO: ${label} pertence ao projeto de producao.`);
+  }
+  if (expectedProjectId && parsed.project_id && parsed.project_id !== expectedProjectId) {
+    throw new Error(
+      `BLOQUEIO DE ISOLAMENTO: ${label} possui project_id conflitante com DEV_FIREBASE_PROJECT_ID.`
+    );
+  }
+}
+
+function readDiskFirebaseConfig() {
+  const filePath = path.join(ROOT_DIR, "js", "firebase-config.js");
+  const code = fs.readFileSync(filePath, "utf8");
+  const context = { window: {} };
+  vm.runInNewContext(code, context, { filename: "js/firebase-config.js" });
+  return context.window.TABERNA_FIREBASE || {};
+}
+
+function getEffectiveWebFirebaseConfig(env = process.env) {
+  if (env.DEV_FIREBASE_PROJECT_ID) {
+    return {
+      apiKey: env.DEV_FIREBASE_API_KEY || "",
+      authDomain: env.DEV_FIREBASE_AUTH_DOMAIN || "",
+      projectId: env.DEV_FIREBASE_PROJECT_ID || "",
+      storageBucket: env.DEV_FIREBASE_STORAGE_BUCKET || "",
+      messagingSenderId: env.DEV_FIREBASE_MESSAGING_SENDER_ID || "",
+      appId: env.DEV_FIREBASE_APP_ID || ""
+    };
+  }
+  return readDiskFirebaseConfig();
+}
+
+function assertIsolatedEnvironment(env = process.env) {
+  if (fs.existsSync(path.join(ROOT_DIR, ".vercel"))) {
+    throw new Error("BLOQUEIO DE ISOLAMENTO: diretorio .vercel encontrado na copia de desenvolvimento.");
+  }
+
+  const diskConfig = readDiskFirebaseConfig();
+  assertNotProductionValues("js/firebase-config.js", JSON.stringify(diskConfig));
+
+  const devEnvKeys = Object.keys(env).filter((key) => key.startsWith("DEV_FIREBASE_"));
+  for (const key of devEnvKeys) {
+    assertNotProductionValues(key, env[key]);
+  }
+
+  const webConfig = getEffectiveWebFirebaseConfig(env);
+  assertNotProductionValues("Configuracao Web Firebase", JSON.stringify(webConfig));
+
+  const expectedProjectId = env.DEV_FIREBASE_PROJECT_ID || webConfig.projectId || "";
+
+  for (const varName of ["GCLOUD_PROJECT", "FIREBASE_PROJECT_ID"]) {
+    if (env[varName]) {
+      assertNotProductionValues(varName, env[varName]);
+      if (expectedProjectId && env[varName] !== expectedProjectId) {
+        throw new Error(
+          `BLOQUEIO DE ISOLAMENTO: ${varName} conflita com o projeto configurado em DEV_FIREBASE_PROJECT_ID.`
+        );
+      }
+    }
+  }
+
+  if (env.FIREBASE_CONFIG) {
+    assertNotProductionValues("FIREBASE_CONFIG", env.FIREBASE_CONFIG);
+    const trimmed = String(env.FIREBASE_CONFIG).trim();
+    if (trimmed.startsWith("{")) {
+      let parsedConfig;
+      try {
+        parsedConfig = JSON.parse(trimmed);
+      } catch {
+        throw new Error("BLOQUEIO DE ISOLAMENTO: FIREBASE_CONFIG contem JSON invalido.");
+      }
+      assertNotProductionValues("FIREBASE_CONFIG", JSON.stringify(parsedConfig));
+      if (expectedProjectId && parsedConfig.projectId && parsedConfig.projectId !== expectedProjectId) {
+        throw new Error(
+          "BLOQUEIO DE ISOLAMENTO: FIREBASE_CONFIG possui projectId conflitante com DEV_FIREBASE_PROJECT_ID."
+        );
+      }
+    }
+  }
+
+  if (env.GOOGLE_APPLICATION_CREDENTIALS) {
+    assertNotProductionValues("GOOGLE_APPLICATION_CREDENTIALS", env.GOOGLE_APPLICATION_CREDENTIALS);
+    const credPath = String(env.GOOGLE_APPLICATION_CREDENTIALS).trim();
+    if (!fs.existsSync(credPath)) {
+      throw new Error(
+        "BLOQUEIO DE ISOLAMENTO: GOOGLE_APPLICATION_CREDENTIALS aponta para arquivo inexistente e nao pode ser verificado."
+      );
+    }
+    let rawFile;
+    try {
+      rawFile = fs.readFileSync(credPath, "utf8");
+    } catch {
+      throw new Error(
+        "BLOQUEIO DE ISOLAMENTO: nao foi possivel ler o arquivo em GOOGLE_APPLICATION_CREDENTIALS."
+      );
+    }
+    assertNotProductionValues("arquivo em GOOGLE_APPLICATION_CREDENTIALS", rawFile);
+    let parsedCreds;
+    try {
+      parsedCreds = JSON.parse(rawFile);
+    } catch {
+      throw new Error(
+        "BLOQUEIO DE ISOLAMENTO: arquivo em GOOGLE_APPLICATION_CREDENTIALS nao contem JSON valido."
+      );
+    }
+    inspectServiceAccountObject("arquivo em GOOGLE_APPLICATION_CREDENTIALS", parsedCreds, expectedProjectId);
+  }
+
+  if (env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+    assertNotProductionValues("FIREBASE_SERVICE_ACCOUNT_JSON", env.FIREBASE_SERVICE_ACCOUNT_JSON);
+    let parsed;
+    try {
+      parsed = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
+    } catch {
+      throw new Error("BLOQUEIO DE ISOLAMENTO: FIREBASE_SERVICE_ACCOUNT_JSON nao contem um JSON valido.");
+    }
+    inspectServiceAccountObject("FIREBASE_SERVICE_ACCOUNT_JSON", parsed, expectedProjectId);
+  }
+
+  return webConfig;
+}
+
+function sendJson(response, status, payload) {
+  response.statusCode = status;
+  response.setHeader("Content-Type", "application/json; charset=utf-8");
+  response.setHeader("Cache-Control", "no-store");
+  response.end(JSON.stringify(payload));
+}
+
+function isAllowedStaticPath(relPath) {
+  const normalized = relPath.replace(/\\/g, "/").replace(/^\/+/, "");
+  if (normalized === "index.html" || normalized === "admin.html") return true;
+  return /^(css|data|images|js)\//.test(normalized);
+}
+
+function createDevServer() {
+  loadEnvLocal(path.join(ROOT_DIR, ".env.local"));
+  assertIsolatedEnvironment();
+
+  const imageAssetsHandler = require("./api/image-assets");
+  const cleanupHandler = require("./api/cleanup-image-assets");
+
+  return http.createServer(async (request, response) => {
+      if (pathname === "/api/firebase-config") {
+        const config = getEffectiveWebFirebaseConfig();
+        assertNotProductionValues("api/firebase-config", JSON.stringify(config));
+        sendJson(response, 200, config);
+        return;
+      }
+    try {
+      const requestUrl = new URL(request.url, "http://127.0.0.1");
+      const pathname = decodeURIComponent(requestUrl.pathname);
+if (pathname === "/api/firebase-config") {
+  const config = getEffectiveWebFirebaseConfig();
+  assertNotProductionValues("api/firebase-config", JSON.stringify(config));
+  sendJson(response, 200, config);
+  return;
+}
+
+      if (pathname === "/api/image-assets") {
+        await imageAssetsHandler(request, response);
+        return;
+      }
+      if (pathname === "/api/cleanup-image-assets") {
+        await cleanupHandler(request, response);
+        return;
+      }
+      if (pathname === "/js/firebase-config.js") {
+        const config = assertIsolatedEnvironment();
+        response.statusCode = 200;
+        response.setHeader("Content-Type", "application/javascript; charset=utf-8");
+        response.setHeader("Cache-Control", "no-store");
+        response.end(
+      
+      if (pathname === "/api/firebase-config") {
+        const config = getEffectiveWebFirebaseConfig();
+        assertNotProductionValues("api/firebase-config", JSON.stringify(config));
+        sendJson(response, 200, config);
+        return;
+      }
+          "/* Isolated dev Firebase config */\nwindow.TABERNA_FIREBASE = " +
+            JSON.stringify(config, null, 2) +
+            ";\n"
+        );
+        return;
+      }
+
+      const relPath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+      const resolved = path.resolve(ROOT_DIR, relPath);
+      if (
+        !resolved.startsWith(ROOT_DIR + path.sep) ||
+        !isAllowedStaticPath(relPath) ||
+        !fs.existsSync(resolved) ||
+        fs.statSync(resolved).isDirectory()
+      ) {
+        sendJson(response, 404, { error: "Arquivo nao encontrado." });
+        return;
+      }
+
+      const ext = path.extname(resolved).toLowerCase();
+      response.statusCode = 200;
+      response.setHeader("Content-Type", MIME_TYPES[ext] || "application/octet-stream");
+      response.setHeader("Cache-Control", "no-store");
+      fs.createReadStream(resolved).pipe(response);
+    } catch (error) {
+      sendJson(response, 500, { error: error.message || "Erro interno no servidor local." });
+    }
+  });
+}
+
+if (require.main === module) {
+  const port = Number(process.env.PORT || 5175);
+  let server;
+  try {
+    server = createDevServer();
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
+  server.listen(port, "127.0.0.1", () => {
+    const webConfig = getEffectiveWebFirebaseConfig();
+    console.log(`Ambiente isolado rodando em http://127.0.0.1:${port}`);
+    console.log(`Firebase Web projectId: ${webConfig.projectId || "(nao configurado - modo fallback local)"}`);
+    console.log(`ImageKit endpoint: ${process.env.IMAGEKIT_URL_ENDPOINT || "(nao configurado)"}`);
+  });
+}
+
+/* New API route for firebase-config - added for js/app.js compatibility */
+      if (pathname === "/api/firebase-config") {
+        const config = getEffectiveWebFirebaseConfig();
+        assertNotProductionValues("api/firebase-config", JSON.stringify(config));
+        sendJson(response, 200, config);
+        return;
+      }
+module.exports = {
+  assertIsolatedEnvironment,
+  createDevServer,
+  loadEnvLocal
+};
+
