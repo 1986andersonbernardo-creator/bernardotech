@@ -259,7 +259,7 @@ function normalizeMenuName(value) {
 }
 
 function itemPhotos(item) {
-  const photos = Array.isArray(item.images) ? item.images.filter(Boolean) : [];
+  let photos = Array.isArray(item.images) ? item.images.filter(Boolean) : [];
   if (!photos.length && item.image) photos = [item.image];
   return photos;
 }
