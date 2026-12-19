@@ -49,9 +49,18 @@ function formatAdminError(error) {
   const messages = {
     "permission-denied": "Você não possui permissão para salvar estas alterações.",
     "missing_environment_variable": "O servidor não está configurado. Falta configurar as variáveis de ambiente no backend."
+    "env_missing": "Variável de ambiente do Firebase ausente.",
+    "json_parse_failed": "Credenciais do Firebase inválidas (erro de parse).",
+    "missing_fields": "Campos obrigatórios ausentes nas credenciais.",
+    "init_failed": "Falha ao inicializar serviço Firebase.",
+    "verify_token_failed": "Falha ao validar token de sessão.",
+    "firestore_read_failed": "Falha ao ler do Firestore.",
+    "membership_data_error": "Erro ao verificar dados de membership.",
   };
-  if (error && error.code === "missing_environment_variable") {
-    return error.message || messages["missing_environment_variable"];
+  if (error && error.code) {
+    const message = messages[error.code] || "";
+    const codeInfo = message ? ` (código: ${error.code})` : "";
+    return message + codeInfo;
   }
   return messages[error && error.code] || error && error.message ||
     "Não foi possível concluir a operação. Verifique a conexão e tente novamente.";

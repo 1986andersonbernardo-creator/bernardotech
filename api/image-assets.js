@@ -203,7 +203,8 @@ function createImageAssetsHandler(dependencies = {}) {
       } catch (configError) {
         console.error("Configuração ausente no servidor: " + configError.message);
         return jsonResponse(response, 503, {
-          error: "Serviço de imagens indisponível. Contate o administrador."
+          error: "Serviço de imagens indisponível. Contate o administrador.",
+          code: "init_failed"
         });
       }
 

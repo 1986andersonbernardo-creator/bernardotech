@@ -8,10 +8,12 @@ const { getFirestore } = require("firebase-admin/firestore");
 const { requireFirebaseAdmin } = require("./env");
 
 class AuthenticationError extends Error {
-  constructor(message, status) {
+  constructor(message, status, code, firebaseErrorCode) {
     super(message);
     this.name = "AuthenticationError";
     this.status = status;
+    this.code = code || "unknown";
+    this.firebaseErrorCode = firebaseErrorCode || "unknown";
   }
 }
 
@@ -25,9 +27,9 @@ function firebaseServices() {
       stage: "missing_environment_variable",
       errorName: error.name || "Error",
       errorCode: error.code || "missing_environment_variable",
-      errorStatus: error.status || 503
+      errorStatus: 503
     });
-    throw new AuthenticationError(error.message || "A autenticação do servidor não está configurada.", error.status || 503);
+    throw new AuthenticationError(error.message || "A autenticação do servidor não está configurada.", 503, "env_missing", error.code || "missing_environment_variable");
   }
 
   let serviceAccount;
@@ -40,7 +42,7 @@ function firebaseServices() {
       errorCode: parseError.code || "unknown",
       errorStatus: 503
     });
-    throw new AuthenticationError("A credencial do servidor Firebase é inválida.", 503);
+    throw new AuthenticationError("A credencial do servidor Firebase é inválida.", 503, "json_parse_failed", parseError.code || "unknown");
   }
   if (!serviceAccount.project_id || !serviceAccount.client_email || !serviceAccount.private_key) {
     const missing = [];
@@ -53,7 +55,7 @@ function firebaseServices() {
       errorName: "AuthenticationError",
       errorStatus: 503
     });
-    throw new AuthenticationError("A credencial do servidor Firebase é inválida.", 503);
+    throw new AuthenticationError("A credencial do servidor Firebase é inválida.", 503, "missing_fields", "missing_required_fields");
   }
 
   const appName = "taberna-imagekit-api";
@@ -75,7 +77,7 @@ function firebaseServices() {
         code: error.code || "unknown",
         name: error.name || "Error"
       });
-      throw new AuthenticationError("A credencial do servidor Firebase não pôde ser inicializada.", 503);
+      throw new AuthenticationError("A credencial do servidor Firebase não pôde ser inicializada.", 503, "init_failed", error.code || "unknown");
     }
   }
   let authService, dbService;
@@ -89,7 +91,7 @@ function firebaseServices() {
       errorCode: error.code || "unknown",
       errorStatus: 503
     });
-    throw new AuthenticationError("A credencial do servidor Firebase não pôde ser inicializada.", 503);
+    throw new AuthenticationError("A credencial do servidor Firebase não pôde ser inicializada.", 503, "init_failed", error.code || "unknown");
   }
   return {
     auth: authService,
@@ -134,13 +136,13 @@ async function requireMenuAdmin(request, getServices = firebaseServices) {
       "auth/user-not-found"
     ]);
     if (invalidTokenCodes.has(error.code)) {
-      throw new AuthenticationError("A sessão expirou ou não é válida. Entre novamente.", 401);
+      throw new AuthenticationError("A sessão expirou ou não é válida. Entre novamente.", 401, "verify_token_failed", error.code || "unknown");
     }
     console.error("Could not verify the Firebase ID token.", {
       code: error.code || "unknown",
       name: error.name || "Error"
     });
-    throw new AuthenticationError("Não foi possível validar a sessão agora.", 503);
+    throw new AuthenticationError("Não foi possível validar a sessão agora.", 503, "verify_token_failed", error.code || "unknown");
   }
 
   let membership;
@@ -157,11 +159,13 @@ async function requireMenuAdmin(request, getServices = firebaseServices) {
       code: error.code || "unknown",
       name: error.name || "Error"
     });
-    throw new AuthenticationError("Não foi possível verificar a autorização agora.", 503);
+    throw new AuthenticationError("Não foi possível verificar a autorização agora.", 503, "firestore_read_failed", error.code || "unknown");
   }
   let isEnabled = false;
   try {
-    isEnabled = membership.exists() && membership.data().enabled === true;
+    if (!membership.exists) return false;
+    const data = membership.data() || {};
+    isEnabled = data.enabled === true;
   } catch (error) {
     console.error("Firebase auth diagnostic.", {
       stage: "membership_data_error",
@@ -169,7 +173,11 @@ async function requireMenuAdmin(request, getServices = firebaseServices) {
       errorCode: error.code || "unknown",
       errorStatus: 503
     });
-    throw new AuthenticationError("Não foi possível verificar a autorização agora.", 503);
+    console.error("Could not verify the membership data.", {
+      code: error.code || "unknown",
+      name: error.name || "Error"
+    });
+    throw new AuthenticationError("Não foi possível verificar a autorização agora.", 503, "membership_data_error", error.code || "unknown");
   }
   if (!isEnabled) {
     throw new AuthenticationError("Esta conta não tem autorização administrativa.", 403);
