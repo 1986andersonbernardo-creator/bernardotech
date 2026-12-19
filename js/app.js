@@ -24,6 +24,18 @@
     if (!photos.length && has(item.image)) photos = [item.image];
     return photos;
   }
+  function hasRemotePhoto(item) {
+    var photos = itemPhotos(item);
+    for (var i = 0; i < photos.length; i++) {
+      if (typeof photos[i] === "string" && /^https?:\/\//i.test(photos[i])) return true;
+    }
+    var assets = item.imageAssets || [];
+    for (var i = 0; i < assets.length; i++) {
+      var a = assets[i];
+      if (a && typeof a.url === "string" && /^https?:\/\//i.test(a.url)) return true;
+    }
+    return false;
+  }
   function mergeLocalFallbacks(catalog, localCatalog) {
     if (!catalog || !Array.isArray(catalog.menu) || !localCatalog || !Array.isArray(localCatalog.menu)) {
       return catalog;
@@ -151,7 +163,7 @@
       if (!attachedPhoto) {
         attachedPhoto = attachedPhotoOverridesByName.get(normalizeMenuName(item.name));
       }
-      if (attachedPhoto) {
+      if (attachedPhoto && !hasRemotePhoto(item)) {
         return Object.assign({}, mergedItem, { image: attachedPhoto, images: [attachedPhoto] });
       }
       if (itemPhotos(item).length) return mergedItem;

@@ -1,5 +1,6 @@
 const Busboy = require("busboy");
 const { requireMenuAdmin } = require("../server/firebase-admin");
+const { requireFirebaseAdmin } = require("../server/env");
 const { queueImageCleanup } = require("../server/image-cleanup");
 const {
   getImageKitConfig,
@@ -184,6 +185,10 @@ function createImageAssetsHandler(dependencies = {}) {
   const upload = dependencies.upload || uploadImageKit;
   const queueCleanup = dependencies.queueCleanup || queueImageCleanup;
   const imageKitConfig = dependencies.getImageKitConfig || getImageKitConfig;
+  const validateConfig = dependencies.validateConfig || function () {
+    requireFirebaseAdmin();
+    getImageKitConfig();
+  };
 
   return async function imageAssetsHandler(request, response) {
     response.setHeader("X-Content-Type-Options", "nosniff");
@@ -191,6 +196,15 @@ function createImageAssetsHandler(dependencies = {}) {
       if (request.method !== "POST" && request.method !== "DELETE") {
         response.setHeader("Allow", "POST, DELETE");
         throw new RequestError("Método não permitido.", 405);
+      }
+
+      try {
+        validateConfig();
+      } catch (configError) {
+        console.error("Configuração ausente no servidor: " + configError.message);
+        return jsonResponse(response, 503, {
+          error: "Serviço de imagens indisponível. Contate o administrador."
+        });
       }
 
       const administrator = await authenticate(request);

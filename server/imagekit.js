@@ -3,6 +3,8 @@ const { randomUUID } = require("node:crypto");
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const MAX_REQUEST_BYTES = MAX_IMAGE_BYTES + 128 * 1024;
 
+const { requireImageKit } = require("./env");
+
 class ImageKitError extends Error {
   constructor(message, status = 502) {
     super(message);
@@ -12,6 +14,7 @@ class ImageKitError extends Error {
 }
 
 function getImageKitConfig(env = process.env) {
+  requireImageKit(env);
   const publicKey = env.IMAGEKIT_PUBLIC_KEY;
   const privateKey = env.IMAGEKIT_PRIVATE_KEY;
   const urlEndpoint = env.IMAGEKIT_URL_ENDPOINT;

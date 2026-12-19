@@ -58,6 +58,7 @@ function dependencies(overrides = {}) {
       retentionDays: 30
     }),
     getImageKitConfig: () => ({ urlEndpoint: endpoint }),
+    validateConfig: () => {},
     ...overrides
   };
 }

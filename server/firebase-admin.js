@@ -5,6 +5,7 @@ const {
 } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore } = require("firebase-admin/firestore");
+const { requireFirebaseAdmin } = require("./env");
 
 class AuthenticationError extends Error {
   constructor(message, status) {
@@ -16,12 +17,17 @@ class AuthenticationError extends Error {
 
 function firebaseServices() {
   // Priorizar variável curta FIREBASE_ADMIN_JSON, preservar compatibilidade com FIREBASE_SERVICE_ACCOUNT_JSON
-  let rawAccount = process.env.FIREBASE_ADMIN_JSON || process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-  if (!rawAccount) {
+  let rawAccount;
+  try {
+    rawAccount = requireFirebaseAdmin();
+  } catch (error) {
     console.error("Firebase auth diagnostic.", {
       stage: "missing_environment_variable",
+      errorName: error.name || "Error",
+      errorCode: error.code || "missing_environment_variable",
+      errorStatus: error.status || 503
     });
-    throw new AuthenticationError("A autenticação do servidor não está configurada.", 503);
+    throw new AuthenticationError(error.message || "A autenticação do servidor não está configurada.", error.status || 503);
   }
 
   let serviceAccount;
@@ -72,9 +78,22 @@ function firebaseServices() {
       throw new AuthenticationError("A credencial do servidor Firebase não pôde ser inicializada.", 503);
     }
   }
+  let authService, dbService;
+  try {
+    authService = getAuth(app);
+    dbService = getFirestore(app);
+  } catch (error) {
+    console.error("Firebase auth diagnostic.", {
+      stage: "firebase_services_error",
+      errorName: error.name || "Error",
+      errorCode: error.code || "unknown",
+      errorStatus: 503
+    });
+    throw new AuthenticationError("A credencial do servidor Firebase não pôde ser inicializada.", 503);
+  }
   return {
-    auth: getAuth(app),
-    db: getFirestore(app)
+    auth: authService,
+    db: dbService
   };
 }
 
@@ -140,7 +159,19 @@ async function requireMenuAdmin(request, getServices = firebaseServices) {
     });
     throw new AuthenticationError("Não foi possível verificar a autorização agora.", 503);
   }
-  if (!membership.exists || membership.data().enabled !== true) {
+  let isEnabled = false;
+  try {
+    isEnabled = membership.exists() && membership.data().enabled === true;
+  } catch (error) {
+    console.error("Firebase auth diagnostic.", {
+      stage: "membership_data_error",
+      errorName: error.name || "Error",
+      errorCode: error.code || "unknown",
+      errorStatus: 503
+    });
+    throw new AuthenticationError("Não foi possível verificar a autorização agora.", 503);
+  }
+  if (!isEnabled) {
     throw new AuthenticationError("Esta conta não tem autorização administrativa.", 403);
   }
   return { uid: decodedToken.uid, db: services.db };

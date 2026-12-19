@@ -47,8 +47,12 @@ function setError(form, message = "") {
 
 function formatAdminError(error) {
   const messages = {
-    "permission-denied": "Você não possui permissão para salvar estas alterações."
+    "permission-denied": "Você não possui permissão para salvar estas alterações.",
+    "missing_environment_variable": "O servidor não está configurado. Falta configurar as variáveis de ambiente no backend."
   };
+  if (error && error.code === "missing_environment_variable") {
+    return error.message || messages["missing_environment_variable"];
+  }
   return messages[error && error.code] || error && error.message ||
     "Não foi possível concluir a operação. Verifique a conexão e tente novamente.";
 }
@@ -101,11 +105,11 @@ async function readAdminAccess(account) {
   const reference = doc(db, "menu_admins", account.uid);
   let membership = await getDoc(reference);
   
-  if (!membership.exists) {
+  if (!membership.exists()) {
     return false;
   }
   
-  return membership.exists && membership.data().enabled === true;
+  return membership.data().enabled === true;
 }
 
 async function loadCatalog() {
@@ -249,6 +253,13 @@ function productImageAssets(item) {
       asset && typeof asset.url === "string" && typeof asset.fileId === "string"
     )
     : [];
+}
+
+function hasRemotePhoto(item) {
+  const photos = productImages(item);
+  if (photos.some((u) => typeof u === "string" && /^https?:\/\//i.test(u))) return true;
+  const assets = productImageAssets(item);
+  return assets.some((a) => a && typeof a.url === "string" && /^https?:\/\//i.test(a.url));
 }
 
 let localRestaurantData = null;
@@ -418,9 +429,11 @@ async function mergeLocalFallbacks(catalog, localCatalog) {
     if (!attachedPhoto) {
       attachedPhoto = attachedPhotoOverridesByName.get(normalizeMenuName(item.name));
     }
-    if (attachedPhoto) {
+    // Only apply local override as fallback if item has NO remote photo (HTTP/HTTPS URL)
+    if (attachedPhoto && !hasRemotePhoto(item)) {
       return Object.assign({}, mergedItem, { image: attachedPhoto, images: [attachedPhoto] });
     }
+    // If item has remote photo, Firebase photo wins - continue to check item photos
     if (itemPhotos(item).length) return mergedItem;
     var photos = localPhotosById.get(item.id) || (localItem && localPhotosById.get(localItem.id));
     return photos ? Object.assign({}, mergedItem, { image: photos[0], images: photos }) : mergedItem;
@@ -831,11 +844,11 @@ async function uploadImageFile(file, productId, onProgress) {
       try {
         result = JSON.parse(request.responseText);
       } catch {
-        reject(new Error("A API de imagens retornou uma resposta inválida."));
+        reject(new Error("Falha no envio (HTTP " + request.status + ") - API retornou resposta inválida."));
         return;
       }
       if (request.status < 200 || request.status >= 300) {
-        reject(new Error(result.error || "Não foi possível enviar a imagem."));
+        reject(new Error(result.error ? result.error + " (HTTP " + request.status + ")" : "Falha no envio (HTTP " + request.status + ")"));
         return;
       }
       if (!result.url || !result.fileId) {
@@ -943,7 +956,6 @@ async function submitProduct(event) {
       if (!item.imageAssets.length) delete item.imageAssets;
     }
 
-    const queuedCleanups = await queueImageCleanups(removedImageAssets);
     await persistMutation((working) => {
       const existingIndex = working.menu.findIndex((product) => product.id === id);
       if (!working.categories.some((category) => category.id === item.category)) {
@@ -962,6 +974,7 @@ async function submitProduct(event) {
       }
       working.menu.push(item);
     });
+    const queuedCleanups = await queueImageCleanups(removedImageAssets);
     files.forEach((file) => pendingImageUploads.delete(file));
     if (queuedCleanups) {
       say("Alterações salvas. As fotos antigas foram registradas para verificação após o prazo de retenção.", "success");
@@ -1210,3 +1223,8 @@ document.addEventListener("DOMContentLoaded", () => {
     activateAccount(account);
   });
 });
+
+
+
+
+
