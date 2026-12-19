@@ -163,9 +163,10 @@ async function requireMenuAdmin(request, getServices = firebaseServices) {
   }
   let isEnabled = false;
   try {
-    if (!membership.exists) return false;
-    const data = membership.data() || {};
-    isEnabled = data.enabled === true;
+    if (membership.exists) {
+      const data = membership.data() || {};
+      isEnabled = data.enabled === true;
+    }
   } catch (error) {
     console.error("Firebase auth diagnostic.", {
       stage: "membership_data_error",
