@@ -48,7 +48,7 @@ function setError(form, message = "") {
 function formatAdminError(error) {
   const messages = {
     "permission-denied": "Você não possui permissão para salvar estas alterações.",
-    "missing_environment_variable": "O servidor não está configurado. Falta configurar as variáveis de ambiente no backend."
+    "missing_environment_variable": "O servidor não está configurado. Falta configurar as variáveis de ambiente no backend.",
     "env_missing": "Variável de ambiente do Firebase ausente.",
     "json_parse_failed": "Credenciais do Firebase inválidas (erro de parse).",
     "missing_fields": "Campos obrigatórios ausentes nas credenciais.",
